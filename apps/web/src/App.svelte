@@ -3,6 +3,8 @@
   import { app, go, save, STEPS } from './state.svelte';
   import Icon from './Icon.svelte';
   import Intro from './steps/Intro.svelte';
+  import Mode from './steps/Mode.svelte';
+  import Profile from './steps/Profile.svelte';
   import Soon from './steps/Soon.svelte';
   import Toast from './Toast.svelte';
 
@@ -49,8 +51,8 @@
 <main>
   {#key app.step}
     <div class="card" use:focusTitle>
-      {#if app.step === 0}<Soon title="Come ti trovano?" phase={3} />
-      {:else if app.step === 1}<Soon title="Da quale indirizzo scrivi?" phase={3} />
+      {#if app.step === 0}<Profile />
+      {:else if app.step === 1}<Mode />
       {:else if app.step === 2}<Soon title="A chi scriviamo?" phase={4} />
       {:else}<Soon title="Le tue richieste" phase={5} />{/if}
     </div>

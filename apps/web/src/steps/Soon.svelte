@@ -4,4 +4,4 @@
 </script>
 
 <h1>{title}</h1>
-<p class="notice">Questa schermata arriva nella fase {phase} del piano. Intanto il prototipo completo è nel README.</p>
+<p class="notice">Questa schermata arriva nella fase {phase} del piano. Intanto il prototipo completo è nella cartella prototipo del repository.</p>
