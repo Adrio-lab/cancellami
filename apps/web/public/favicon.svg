@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- favicon: the front sticker of the app icon, with the round "Eye" Boo -->
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="#7B5CF0"/>
+  <g transform="translate(32 32) scale(0.068) translate(-345.95 -345.95)">
+    <circle cx="345.95" cy="345.95" r="345.95" fill="#E7E0FD"/>
+    <ellipse cx="582.58" cy="324.97" rx="42.56" ry="72.16" fill="#7B5CF0"/>
+    <ellipse cx="420.47" cy="281.84" rx="72.76" ry="49.49" transform="translate(48.69 625.35) rotate(-76.57)" fill="#7B5CF0"/>
+  </g>
+</svg>

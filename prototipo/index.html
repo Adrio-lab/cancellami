@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cancellami</title>
+<meta name="claude:search" content="Strumento personale per chiedere a decine di data broker europei e americani di cancellare i propri dati ai sensi del GDPR, simile a un servizio di rimozione dati come Incogni. Si inseriscono prima i propri dati, poi la pagina genera per ogni broker un'email su misura o apre il suo modulo, con supporto agli indirizzi Nascondi la mia email di Apple, solleciti dopo 30 giorni e un registro dello stato di ogni richiesta.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: fermo, legale, essenziale. IDEA: un registro di raccomandate con timbri di stato.
+   PICTURE: il registro stesso, righe con timbro e conto alla rovescia dei 30 giorni.
+   COLOUR and TYPE: carta #fbfbf2, inchiostro #13242e, timbro magenta #d6127e; Overpass. LAYOUT: colonna unica, passi 1-2-3. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--card:light-dark(#fff,#13262f);--ink:light-dark(#13242e,#e8efe9);--mute:light-dark(#5b6a70,#9db0b4);--line:light-dark(#dcdccd,#24414c);--acc:#d6127e;--ok:light-dark(#1d7a4c,#5fd39a);--warn:light-dark(#a8551b,#f0a060);--tint:light-dark(#fde8f2,#2a1622)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1040px;margin:auto}
+h1,h2{line-height:1.05;text-wrap:balance;margin:0 0 .4em}h1{font-size:clamp(32px,6vw,48px);font-weight:800}h2{font-size:22px;font-weight:800}
+.mute{color:var(--mute)}.small{font-size:13px}a{color:var(--acc)}
+button,.btn{font:600 15px Overpass,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.pri,.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{font:16px Overpass,sans-serif;width:100%;padding:10px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between}
+.tally{display:flex;gap:8px;flex-wrap:wrap}.tally div{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;min-width:92px}
+.tally b{display:block;font-size:28px;line-height:1}.tally span{font-size:13px;color:var(--mute)}
+</style>
+<section class="band">
+  <div class="top">
+    <div>
+      <h1>Cancellami</h1>
+      <p class="mute" style="max-width:62ch;margin:0">Chiedi ai data broker europei e americani di cancellare i tuoi dati (art. 17 GDPR). Per ognuno la pagina scrive un'email su misura o ti porta al suo modulo. Hanno <b>un mese</b> per rispondere, poi parte il sollecito.</p>
+    </div>
+    <div class="tally" id="tally"></div>
+  </div>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+label{font-size:13px;font-weight:600;display:block;margin-bottom:4px}.opt{font-weight:400;color:var(--mute)}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,24px)}
+.note{border-left:4px solid var(--acc);padding:10px 14px;background:var(--tint);border-radius:0 8px 8px 0;font-size:14px;margin-top:14px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg label{display:flex;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px;cursor:pointer;margin:0}
+.seg input{width:20px;height:20px;accent-color:var(--acc)}.err{color:var(--acc);font-weight:600;font-size:14px}
+</style>
+<section class="band" style="padding-top:0">
+  <div class="panel">
+    <h2>1 · I tuoi dati</h2>
+    <p class="mute small" style="margin-top:0">Restano solo in questo browser. Finiscono nelle email perché i broker possano trovarti nei loro archivi: più dati metti, più è facile che ti trovino.</p>
+    <form id="me" class="grid" autocomplete="on" onsubmit="return false">
+      <div><label for="nome">Nome e cognome *</label><input id="nome" autocomplete="name"></div>
+      <div><label for="alias">Altri nomi <span class="opt">(da nubile, soprannomi)</span></label><input id="alias"></div>
+      <div><label for="email">Email da cancellare * <span class="opt">(anche vecchie, separate da virgola)</span></label><input id="email" autocomplete="email"></div>
+      <div><label for="tel">Telefoni <span class="opt">(con prefisso +39)</span></label><input id="tel" autocomplete="tel"></div>
+      <div><label for="indirizzo">Indirizzo attuale</label><input id="indirizzo" autocomplete="street-address"></div>
+      <div><label for="citta">Città e paese</label><input id="citta" autocomplete="address-level2"></div>
+      <div><label for="vecchi">Indirizzi precedenti <span class="opt">(facoltativo)</span></label><input id="vecchi"></div>
+      <div><label for="nascita">Data di nascita <span class="opt">(facoltativo, utile ai siti USA)</span></label><input id="nascita" placeholder="gg/mm/aaaa"></div>
+      <div><label for="lavoro">Ruolo e azienda <span class="opt">(per i database aziendali)</span></label><input id="lavoro"></div>
+      <div><label for="adid">ID pubblicità del telefono <span class="opt">(facoltativo)</span></label><input id="adid"></div>
+      <div><label for="lingua">Lingua delle email</label><select id="lingua"><option value="auto">Automatica (italiano ai broker UE, inglese agli altri)</option><option value="en">Sempre inglese</option><option value="it">Sempre italiano</option></select></div>
+    </form>
+    <h2 style="margin-top:22px;font-size:18px">Da quale indirizzo invii</h2>
+    <div class="seg" role="radiogroup" aria-label="Indirizzo di invio">
+      <label><input type="radio" name="mode" value="hme" checked> Nascondi la mia email di Apple</label>
+      <label><input type="radio" name="mode" value="own"> Un mio indirizzo normale</label>
+    </div>
+    <div class="note" id="modeNote"></div>
+    <p class="err" id="gate"></p>
+  </div>
+</section>
+
+<style>
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0}.tools>div{flex:1 1 160px}
+.reg{border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:28px minmax(0,1.5fr) minmax(0,.9fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.who b{display:block}.who .meta{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:0 8px;margin-right:4px;white-space:nowrap}
+.stamp{font:800 12px Overpass,sans-serif;border:2px solid currentColor;border-radius:6px;padding:3px 8px;display:inline-block;transform:rotate(-3deg);white-space:nowrap}
+.s-todo{color:var(--mute)}.s-sent{color:var(--acc)}.s-late{color:var(--warn)}.s-done{color:var(--ok)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.acts button,.acts .btn{min-height:40px;padding:6px 10px;font-size:14px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.locked{opacity:.4;pointer-events:none;filter:grayscale(1)}
+@media(max-width:640px){.row{grid-template-columns:28px minmax(0,1fr)}.row .st,.row .acts{grid-column:2}.acts{justify-content:flex-start}}
+</style>
+<section class="band" style="padding-top:0" id="brokersSec">
+  <h2>2 · I broker <span class="mute small" id="count"></span></h2>
+  <p class="mute small" style="margin-top:0">Indirizzi e moduli vengono da elenchi pubblici (Privacy International, Big Ass Data Broker Opt-Out List, registri dei broker) e cambiano spesso. Se un'email torna indietro, usa il modulo o correggi con Modifica.</p>
+  <div class="tools">
+    <div><label for="q">Cerca</label><input id="q" type="search" placeholder="Nome del broker"></div>
+    <div><label for="fReg">Dove</label><select id="fReg"><option value="">Ovunque</option><option value="EU">Unione europea</option><option value="US">Stati Uniti</option><option value="UK">Regno Unito</option><option value="Global">Globali</option></select></div>
+    <div><label for="fCat">Tipo</label><select id="fCat"><option value="">Tutti</option></select></div>
+    <div><label for="fSt">Stato</label><select id="fSt"><option value="">Tutti</option><option value="todo">Da fare</option><option value="sent">In attesa</option><option value="late">Scaduti</option><option value="done">Chiusi</option></select></div>
+  </div>
+  <div class="bar">
+    <button class="pri" id="nextBtn">Prossimo da fare →</button>
+    <button id="bccBtn">Una email a tutti i selezionati (Ccn)</button>
+    <button id="addBtn">+ Aggiungi broker</button>
+  </div>
+  <div class="reg" id="reg"></div>
+</section>
+
+<style>
+dialog{border:0;border-radius:14px;padding:0;max-width:min(720px,94vw);width:100%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0009}.dlg{padding:20px}.dlg textarea{min-height:240px;font-size:14px}
+.dlg .bar{justify-content:flex-end;margin-bottom:0}.steps{margin:8px 0 12px;padding-left:20px;font-size:14px}.steps li{margin:3px 0}
+code{overflow-wrap:anywhere}
+</style>
+<section class="band" style="padding-top:0">
+  <div class="panel">
+    <h2>3 · Se non rispondono</h2>
+    <p style="margin-top:0">Dopo 30 giorni la riga diventa <span class="stamp s-late">SCADUTA</span> e il pulsante diventa <b>Sollecito</b>: ricorda la scadenza e dà 7 giorni. Se il sollecito resta senza risposta, presenta un reclamo al Garante privacy (art. 77 GDPR) da <a href="https://www.garanteprivacy.it/modulistica-e-servizi-online/reclamo">garanteprivacy.it</a>, allegando le email inviate. Per i danni puoi rivolgerti al giudice (art. 82).</p>
+    <p style="margin-bottom:0">Da fare a parte, in Italia: iscriviti al <a href="https://www.registrodelleopposizioni.it/">Registro pubblico delle opposizioni</a>, che blocca telemarketing e pubblicità per posta anche sul cellulare.</p>
+    <p class="small mute">I broker riacquistano i dati: ripeti le richieste ogni 6 mesi. Questo strumento non è consulenza legale.</p>
+    <div class="bar"><button id="expBtn">Copia backup</button><button id="impBtn">Importa backup</button></div>
+  </div>
+</section>
+
+<dialog id="dlg"><div class="dlg">
+  <h2 id="dT">Email</h2>
+  <ol class="steps" id="dSteps"></ol>
+  <label for="dTo">A</label><input id="dTo" style="margin-bottom:10px">
+  <label for="dS">Oggetto</label><input id="dS" style="margin-bottom:10px">
+  <label for="dB">Testo</label><textarea id="dB"></textarea>
+  <div id="aliasBox" style="margin-top:10px"><label for="dAlias">Indirizzo Nascondi la mia email usato <span class="opt">(facoltativo, per ritrovare le risposte)</span></label><input id="dAlias" placeholder="es. abc_123@icloud.com"></div>
+  <div class="bar"><button id="cpTo">Copia indirizzo</button><button id="cpB">Copia testo</button><a class="btn" id="formA" target="_blank" rel="noopener">Apri modulo</a><a class="btn" id="mailA">Apri nella mail</a><button class="pri" id="sentBtn">Segna come inviata</button><button id="closeD">Chiudi</button></div>
+</div></dialog>
+
+<dialog id="edit"><div class="dlg">
+  <h2 id="eT">Broker</h2>
+  <div class="grid"><div><label for="eN">Nome</label><input id="eN"></div><div><label for="eE">Email privacy</label><input id="eE"></div><div><label for="eF">Link modulo</label><input id="eF"></div>
+  <div><label for="eR">Dove</label><select id="eR"><option value="EU">UE</option><option value="US">USA</option><option value="UK">Regno Unito</option><option value="Global">Globale</option></select></div>
+  <div><label for="eC">Tipo</label><select id="eC"></select></div></div>
+  <div class="bar"><button id="eDel">Elimina</button><button id="eCancel">Annulla</button><button class="pri" id="eSave">Salva</button></div>
+</div></dialog>
+
+<dialog id="bk"><div class="dlg">
+  <h2>Importa backup</h2><p class="small mute">Incolla il testo copiato con Copia backup. Sostituisce i dati attuali.</p>
+  <textarea id="bkT"></textarea>
+  <div class="bar"><span class="err" id="bkE"></span><button id="bkC">Annulla</button><button class="pri" id="bkOk">Importa</button></div>
+</div></dialog>
+
+<script>
+// [id, nome, regione, categoria, email(s), modulo, nota]
+const BROKERS=[
+['acxiom','Acxiom','US','mkt','dataprotection@acxiom.com','https://www.acxiom.com/optout/','Uno dei più grandi al mondo'],
+['liveramp','LiveRamp','US','mkt','','https://liveramp.com/privacy','Identità e collegamento dati'],
+['epsilon','Epsilon','US','mkt','optout@epsilon.com','https://legal.epsilon.com/dsr',''],
+['experian-mkt','Experian Marketing Services','UK','mkt','','https://www.experian.co.uk/privacy/consumer-information-portal/opt-out-options/',''],
+['oracle','Oracle Advertising','US','mkt','','https://oracle.ethicspointvp.com/custom/oracle/dp/en/form_data.asp','Attività chiusa nel 2024, ma i dati possono restare'],
+['eyeota','Eyeota','Global','mkt','','https://www.eyeota.com/data-subject-request',''],
+['numberly','Numberly','EU','mkt','dpo@numberly.com','',''],
+['verisk','Verisk','US','mkt','privacy@verisk.com','','Dati assicurativi'],
+['corelogic','CoreLogic','US','mkt','privacy@corelogic.com','','Dati immobiliari'],
+['towerdata','TowerData','US','mkt','privacy@towerdata.com','','Dati legati alle email'],
+['audienceacuity','Audience Acuity','US','mkt','privacy@audienceacuity.com','https://audienceacuity.com/opt-out-of-database/',''],
+['lexisnexis','LexisNexis','US','mkt','','https://www.lexisnexis.com/global/privacy/en/privacy-policy.page','Cerca nella pagina il modulo richieste'],
+['equifax','Equifax','Global','credit','complaints@equifax.com','https://www.equifax.co.uk/privacy-hub',''],
+['transunion','TransUnion','Global','credit','','https://www.transunion.co.uk/legal/privacy-centre',''],
+['experian','Experian (credito)','Global','credit','','https://www.experian.co.uk/consumer/data-access/',''],
+['crif','CRIF','EU','credit','dirprivacy@crif.com','https://modulorichiesta.crif.com/consumers/Persona.aspx','I dati creditizi restano per legge: vale per il marketing'],
+['criteo','Criteo','EU','adtech','dpo@criteo.com','https://www.criteo.com/privacy/your-rights/',''],
+['quantcast','Quantcast','US','adtech','privacy.qil@quantcast.com,dpo@quantcast.com','https://data-access.quantserve.com/gdpr/',''],
+['tapad','Tapad','US','adtech','privacy@tapad.com','','Collega i tuoi dispositivi'],
+['permutive','Permutive','UK','adtech','privacy@permutive.com','',''],
+['adsquare','Adsquare','EU','adtech','privacy@adsquare.com','','Dati di posizione'],
+['weborama','Weborama','EU','adtech','privacy@weborama.com','https://www.weborama.com/privacy',''],
+['id5','ID5','UK','adtech','privacy@id5.io','',''],
+['equativ','Equativ','EU','adtech','dpo@equativ.com','https://privacy.equativ.com/user-rights-hub/',''],
+['lotame','Lotame','US','adtech','','https://www.lotame.com/privacy/information-privacy-choices-services/',''],
+['tradedesk','The Trade Desk','US','adtech','','https://www.thetradedesk.com/legal/privacy',''],
+['pubmatic','PubMatic','US','adtech','','https://pubmatic.com/legal/data-subject-rights-notice/',''],
+['magnite','Magnite','US','adtech','','https://www.magnite.com/legal/advertising-platform-privacy-policy/',''],
+['adform','Adform','EU','adtech','','https://site.adform.com/privacy-center/overview/',''],
+['rtbhouse','RTB House','EU','adtech','','https://www.rtbhouse.com/privacy-center',''],
+['ogury','Ogury','UK','adtech','','https://www.ogury.com/user-choice-portal/',''],
+['sirdata','Sirdata','EU','adtech','','https://www.sirdata.com/en/Privacy',''],
+['triplelift','TripleLift','US','adtech','','https://triplelift.com/user-rights-policy-and-opt-out/',''],
+['miq','MiQ','UK','adtech','','https://www.wearemiq.com/policy/privacy-and-compliance',''],
+['yahoo','Yahoo (pubblicità)','Global','adtech','','https://legal.yahoo.com/ie/en/yahoo/privacy/index.html',''],
+['unity','Unity Ads','US','adtech','dpo@unity3d.com','','Pubblicità nelle app'],
+['utiq','Utiq','EU','adtech','','https://consenthub.utiq.com/','ID pubblicitario degli operatori telefonici'],
+['zoominfo','ZoomInfo','US','b2b','','https://privacyrequest.zoominfo.com/remove/verify',''],
+['apollo','Apollo.io','US','b2b','','https://www.apollo.io/privacy-policy/remove',''],
+['cognism','Cognism','UK','b2b','','https://cognism.privacy.saymine.io/cognism',''],
+['lusha','Lusha','Global','b2b','','https://www.lusha.com/privacy-center/request-removal/',''],
+['rocketreach','RocketReach','US','b2b','','https://rocketreach.co/remove-profile',''],
+['contactout','ContactOut','Global','b2b','','https://contactout.com/optout',''],
+['kaspr','Kaspr','EU','b2b','privacy@kaspr.io','https://kaspr.privacy.saymine.io/kaspr',''],
+['leadiq','LeadIQ','US','b2b','privacy@leadiq.com','https://privacy.leadiq.com',''],
+['hunter','Hunter','EU','b2b','privacy@hunter.io','https://hunter.io/claim',''],
+['kompass','Kompass','EU','b2b','dpo@kompass.com','',''],
+['dnb','Dun & Bradstreet','Global','b2b','','https://www.dnb.com/en-us/why-dnb/data-transparency.html',''],
+['clearbit','Clearbit (HubSpot)','US','b2b','privacy@clearbit.com','',''],
+['dealfront','Dealfront (Leadfeeder)','EU','b2b','','https://privacycockpit.leadfeeder.com/',''],
+['grata','Grata','US','b2b','privacy@grata.com','',''],
+['spokeo','Spokeo','US','people','','https://www.spokeo.com/optout','Cerca il tuo profilo, poi incolla il link'],
+['whitepages','Whitepages','US','people','','https://www.whitepages.com/suppression_requests',''],
+['beenverified','BeenVerified','US','people','','https://www.beenverified.com/app/optout/search',''],
+['intelius','Intelius / PeopleConnect','US','people','privacy@peopleconnect.us','https://suppression.peopleconnect.us/login','Copre anche TruthFinder e Instant Checkmate'],
+['mylife','MyLife','US','people','privacy@mylife.com','https://www.mylife.com/privacyrequest',''],
+['radaris','Radaris','US','people','customer-service@radaris.com','https://radaris.com/control-privacy',''],
+['thatsthem','That\'s Them','US','people','','https://thatsthem.com/optout',''],
+['checkpeople','CheckPeople','US','people','','https://checkpeople.com/opt-out',''],
+['smartbg','SmartBackgroundChecks','US','people','','https://www.smartbackgroundchecks.com/optout',''],
+['infotracer','InfoTracer','US','people','','https://infotracer.com/optout/',''],
+['socialcatfish','Social Catfish','US','people','','https://socialcatfish.com/opt-out/',''],
+['peoplesearchnow','PeopleSearchNow','US','people','','https://www.peoplesearchnow.com/opt-out',''],
+['searchpeoplefree','SearchPeopleFree','US','people','','https://www.searchpeoplefree.com/opt-out',''],
+['usapeople','USA People Search','US','people','','https://www.usa-people-search.com/removal',''],
+['veripages','Veripages','US','people','','https://veripages.com/inner/control-privacy',''],
+['spyfly','SpyFly','US','people','support@spyfly.com','https://www.spyfly.com/help-center/privacy-requests',''],
+['cyberbg','Cyber Background Checks','US','people','','https://www.cyberbackgroundchecks.com/removal',''],
+['npd','National Public Data','US','people','','https://nationalpublicdata.com/optout.html','Nota per il grande furto di dati del 2024'],
+['ancestry','Ancestry','US','people','privacy@ancestry.com','https://support.ancestry.com/s/reportissue?language=en_US',''],
+['archives','Archives.com','US','people','','https://www.archives.com/Optout',''],
+['pimeyes','PimEyes','EU','face','','https://pimeyes.com/en/opt-out-request-form','Ricerca per volto: serve una tua foto'],
+['facecheck','FaceCheck.ID','Global','face','','https://facecheck.id/Face-Search/RemoveMyPhotos','Ricerca per volto']
+];
+
+{
+const CAT={mkt:'Marketing',adtech:'Pubblicità online',b2b:'Database aziendali',people:'Ricerca persone (USA)',credit:'Credito',face:'Ricerca per volto'};
+const REG={EU:'UE',US:'USA',UK:'UK',Global:'Globale'};
+const K='cancellami-v2',DAY=864e5,$=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fromArr=a=>a.map(([id,name,reg,cat,email,form,note])=>({id,name,reg,cat,email,form,note}));
+let S={me:{lingua:'auto',mode:'hme'},brokers:fromArr(BROKERS),st:{},sel:{},ver:1};
+try{const s=JSON.parse(localStorage.getItem(K));if(s){S=Object.assign(S,s);
+  const have=new Set(S.brokers.map(b=>b.id));fromArr(BROKERS).forEach(b=>{if(!have.has(b.id)&&!(S.removed||[]).includes(b.id))S.brokers.push(b)})}
+ else{const o=JSON.parse(localStorage.getItem('cancellami-v1'));if(o){Object.assign(S.me,o.me||{});S.st=o.st||{}}}}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const F=['nome','alias','email','tel','indirizzo','citta','vecchi','nascita','lavoro','adid','lingua'];
+F.forEach(f=>{if(S.me[f])$(f).value=S.me[f];$(f).addEventListener('input',()=>{S.me[f]=$(f).value.trim();save();gate();render()})});
+document.querySelectorAll('input[name=mode]').forEach(r=>{r.checked=r.value===S.me.mode;r.addEventListener('change',()=>{S.me.mode=r.value;save();modeNote();render()})});
+$('fCat').innerHTML+=Object.entries(CAT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('eC').innerHTML=Object.entries(CAT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+function modeNote(){$('modeNote').innerHTML=S.me.mode==='hme'
+ ?'<b>Come funziona con Apple:</b> ogni broker riceve un\'email separata. Nell\'app Mail (Mac, iCloud.com o iPhone) tocca il campo <b>Da</b> e scegli <b>Nascondi la mia email</b>: Apple crea un indirizzo casuale solo per quel broker e lo riusa quando gli scrivi di nuovo, anche per il sollecito. Le risposte arrivano nella tua casella. Serve iCloud+. Apple non permette di inviare a più destinatari da questi indirizzi, quindi l\'invio in Ccn è disattivato.'
+ :'Le email partono dal tuo indirizzo. Conviene usarne uno dedicato solo a queste richieste, per non confermare ai broker la tua casella principale.';$('bccBtn').disabled=S.me.mode==='hme'}
+const ready=()=>!!(S.me.nome&&S.me.email&&/@/.test(S.me.email));
+function gate(){const ok=ready();$('gate').textContent=ok?'':'Compila almeno nome e un\'email da cancellare: senza, i broker non possono trovarti e le email non partono.';$('brokersSec').classList.toggle('locked',!ok)}
+const fmt=t=>new Date(t).toLocaleDateString('it-IT',{day:'numeric',month:'short'});
+function state(b){const s=S.st[b.id]||{};if(s.done)return['done','CHIUSO'];if(!s.sent)return['todo','DA FARE'];
+ if(s.remind){const l=Math.ceil((s.remind+7*DAY-Date.now())/DAY);return l>0?['sent','SOLLECITO · '+l+' gg']:['late','PRONTO PER RECLAMO']}
+ const left=Math.ceil((s.sent+30*DAY-Date.now())/DAY);return left>0?['sent','INVIATA · '+left+' gg']:['late','SCADUTA']}
+const lang=b=>S.me.lingua==='auto'?(b.reg==='EU'?'it':'en'):S.me.lingua;
+function ident(it){const m=S.me,L=it?['Nome','Altri nomi','Email','Telefono','Indirizzo','Indirizzi precedenti','Data di nascita','Ruolo e azienda']:['Name','Other names','Email addresses','Phone numbers','Address','Previous addresses','Date of birth','Job title and company'];
+ return[[L[0],m.nome],[L[1],m.alias],[L[2],m.email],[L[3],m.tel],[L[4],[m.indirizzo,m.citta].filter(Boolean).join(', ')],[L[5],m.vecchi],[L[6],m.nascita],[L[7],m.lavoro],['Advertising ID (IDFA/GAID)',m.adid]].filter(x=>x[1]).map(x=>'- '+x[0]+': '+x[1]).join('\n')}
+const EXTRA={
+ mkt:['Questo comprende i dati che avete ottenuto da terzi, i segmenti di pubblico e le deduzioni su di me, e le copie fornite ai vostri clienti e partner. Vi chiedo di inserirmi nella vostra lista di soppressione, così che i miei dati non vengano reimportati da altre fonti.','This includes data obtained from third parties, audience segments and inferences about me, and copies provided to your clients and partners. Please add me to your suppression list so that my data is not re-imported from other sources.'],
+ adtech:['Questo comprende ogni identificativo collegato a me: cookie ID, ID pubblicitari dei dispositivi (IDFA/GAID), versioni cifrate (hash) dei miei indirizzi email, profili basati sull\'indirizzo IP e segmenti di pubblico. Vi chiedo di inserirmi nella vostra lista di soppressione.','This includes every identifier linked to me: cookie IDs, mobile advertising IDs (IDFA/GAID), hashed versions of my email addresses, IP-based profiles and audience segments. Please add me to your suppression list.'],
+ b2b:['Questo comprende il mio profilo professionale, email e telefono di lavoro, ruolo e azienda. Vi chiedo di cancellarli dal vostro database e dai dati forniti ai clienti, e di sopprimerli da raccolte future.','This includes my professional profile, business email and phone number, job title and company. Please delete them from your database and from data supplied to customers, and suppress them from future collection.'],
+ people:['Vi chiedo di rimuovere dal vostro sito e dai risultati di ricerca ogni scheda che mi riguarda, comprese quelle con indirizzi, numeri di telefono e parenti, e di non vendere né condividere più i miei dati.','Please remove from your website and search results every listing about me, including records showing my current or past addresses, phone numbers and relatives, and stop selling or sharing my data.'],
+ credit:['Nella misura in cui non siete tenuti per legge a conservarli, cancellate i miei dati. In ogni caso mi oppongo al loro uso per marketing, profilazione e vendita di liste (art. 21).','To the extent you are not legally required to keep them, erase my data. In any case I object to their use for marketing, profiling and list selling (Article 21).'],
+ face:['Questo comprende le immagini del mio volto, i modelli biometrici ricavati e i risultati di ricerca che le mostrano. Il trattamento di dati biometrici senza il mio consenso esplicito viola l\'art. 9.','This includes images of my face, any biometric templates derived from them and search results showing them. Processing biometric data without my explicit consent breaches Article 9.']};
+function letter(b,kind){const it=lang(b)==='it',m=S.me,s=S.st[b.id]||{},ex=(EXTRA[b.cat]||EXTRA.mkt)[it?0:1],nonEU=b.reg!=='EU';
+ const d=s.sent?new Date(s.sent).toLocaleDateString(it?'it-IT':'en-GB'):'';
+ const juris=nonEU?(it?'\n\nAnche se la vostra società ha sede fuori dall\'Unione europea, il GDPR vi si applica ai sensi dell\'art. 3, par. 2, perché trattate dati di una persona che si trova nell\'Unione. Se avete un rappresentante nell\'UE (art. 27), inoltrategli questa richiesta.':'\n\nAlthough your company is established outside the European Union, the GDPR applies to you under Article 3(2), because you process the personal data of a person located in the Union. If you have an EU representative under Article 27, please forward this request to them.'):'';
+ const idn=it?'Non inviatemi richieste di documenti d\'identità se non strettamente necessario (artt. 11 e 12): i dati qui sopra bastano a identificarmi. Rispondete all\'indirizzo da cui scrivo.':'Please do not ask for an identity document unless strictly necessary (Articles 11 and 12): the information above is enough to identify me. Please reply to the address I am writing from.';
+ if(kind==='req')return it?{s:'Richiesta di cancellazione dei dati personali – art. 17 GDPR – '+m.nome,b:`Spett.le ${b.name},\n\nai sensi dell'art. 17 del Regolamento (UE) 2016/679 (GDPR) chiedo la cancellazione senza ingiustificato ritardo di tutti i dati personali che mi riguardano, in qualunque vostro archivio, e mi oppongo ai sensi dell'art. 21 a ogni ulteriore trattamento per finalità di marketing e profilazione.\n\n${ex}\n\nChiedo inoltre, ai sensi dell'art. 15, di sapere quali dati avete trattato, da quali fonti li avete ottenuti e a chi li avete comunicati, e ai sensi dell'art. 19 di notificare la cancellazione a tutti i destinatari.${juris}\n\nDati per identificarmi, da usare solo per questa richiesta:\n${ident(true)}\n\n${idn}\n\nL'art. 12 vi impone di rispondere entro un mese dal ricevimento. In mancanza di riscontro presenterò reclamo al Garante per la protezione dei dati personali (art. 77) e mi riservo di agire in giudizio per il risarcimento dei danni (art. 82).\n\nDistinti saluti,\n${m.nome}`}
+ :{s:'Personal data erasure request – Article 17 GDPR – '+m.nome,b:`Dear ${b.name} Privacy Team,\n\nUnder Article 17 of Regulation (EU) 2016/679 (GDPR) I request the erasure, without undue delay, of all personal data you hold about me in any of your systems, and under Article 21 I object to any further processing for marketing and profiling.\n\n${ex}\n\nUnder Article 15 I also request confirmation of which data you processed, where you obtained them and to whom you disclosed them, and under Article 19 that you notify the erasure to every recipient.${juris}\n\nIdentifying information, to be used for this request only:\n${ident(false)}\n\n${idn}\n\nArticle 12 requires you to respond within one month of receipt. Failing that, I will lodge a complaint with the Italian Data Protection Authority (Garante per la protezione dei dati personali, Article 77) and I reserve the right to claim damages in court (Article 82).\n\nKind regards,\n${m.nome}`};
+ return it?{s:'SOLLECITO – Richiesta art. 17 GDPR senza risposta – '+m.nome,b:`Spett.le ${b.name},\n\nil ${d} vi ho inviato una richiesta di cancellazione dei miei dati personali ai sensi dell'art. 17 GDPR. Il termine di un mese previsto dall'art. 12 è scaduto senza riscontro.\n\nVi chiedo di darvi seguito entro 7 giorni. Trascorso questo termine presenterò reclamo al Garante per la protezione dei dati personali allegando questa corrispondenza, e valuterò un'azione di risarcimento ai sensi dell'art. 82.\n\nDati per identificarmi:\n${ident(true)}\n\nDistinti saluti,\n${m.nome}`}
+ :{s:'REMINDER – Unanswered Article 17 GDPR request – '+m.nome,b:`Dear ${b.name} Privacy Team,\n\nOn ${d} I sent you a request to erase my personal data under Article 17 GDPR. The one-month deadline set by Article 12 has expired without a response.\n\nPlease comply within 7 days. After that I will lodge a complaint with the Italian Data Protection Authority (Garante per la protezione dei dati personali), attaching this correspondence, and consider a claim for damages under Article 82.\n\nIdentifying information:\n${ident(false)}\n\nKind regards,\n${m.nome}`}}
+function visible(){const q=$('q').value.toLowerCase(),r=$('fReg').value,c=$('fCat').value,f=$('fSt').value;
+ return S.brokers.filter(b=>(!q||b.name.toLowerCase().includes(q))&&(!r||b.reg===r)&&(!c||b.cat===c)&&(!f||state(b)[0]===f))}
+function render(){const c={todo:0,sent:0,late:0,done:0};S.brokers.forEach(b=>c[state(b)[0]]++);
+ $('tally').innerHTML=[['todo','da fare'],['sent','in attesa'],['late','scaduti'],['done','chiusi']].map(([k,t])=>`<div><b class="s-${k}">${c[k]}</b><span>${t}</span></div>`).join('');
+ const V=visible();$('count').textContent='· '+V.length+' di '+S.brokers.length;
+ $('reg').innerHTML=V.map(b=>{const[k,l]=state(b),s=S.st[b.id]||{},late=k==='late'&&!s.remind,id=esc(b.id);
+  const route=b.email?'email':'modulo';
+  return`<div class="row"><input type="checkbox" data-sel="${id}" aria-label="Seleziona ${esc(b.name)}" ${S.sel[b.id]?'checked':''} ${b.email?'':'disabled'}>
+  <div class="who"><b>${esc(b.name)}</b><div class="meta"><span class="tag">${REG[b.reg]||esc(b.reg)}</span><span class="tag">${esc(CAT[b.cat]||b.cat)}</span><span class="tag">via ${route}</span>${b.note?' '+esc(b.note):''}${s.alias?' · da '+esc(s.alias):''}</div></div>
+  <div class="st"><span class="stamp s-${k}">${esc(l)}</span></div>
+  <div class="acts">${k==='done'?`<button data-undo="${id}">Riapri</button>`:`<button data-open="${id}" ${late?'class="pri"':''}>${late?'Sollecito':s.sent?'Rivedi':'Prepara'}</button>${s.sent?`<button data-done="${id}">Chiuso ✓</button>`:''}`}<button data-edit="${id}" aria-label="Modifica ${esc(b.name)}">Modifica</button></div></div>`}).join('')||'<p class="mute">Nessun broker con questi filtri.</p>'}
+let cur=null,curKind='req';
+function openB(b){const s=S.st[b.id]||{},k=state(b)[0],kind=k==='late'&&!s.remind?'rem':'req',L=letter(b,kind),hme=S.me.mode==='hme';cur=b.id;curKind=kind;
+ $('dT').textContent=(kind==='rem'?'Sollecito a ':'Richiesta a ')+b.name;$('dTo').value=b.email;$('dS').value=L.s;$('dB').value=L.b;$('dAlias').value=s.alias||'';
+ $('aliasBox').hidden=!hme||!b.email;$('formA').hidden=!b.form;if(b.form)$('formA').href=b.form;$('mailA').hidden=!b.email;
+ const st=[];if(b.email){st.push('Tocca <b>Apri nella mail</b>, oppure copia indirizzo e testo nella tua app di posta.');if(hme)st.push('Nel campo <b>Da</b> scegli <b>Nascondi la mia email</b>. Se hai già scritto a questo broker, Mail riusa lo stesso indirizzo.');st.push('Invia, poi torna qui e tocca <b>Segna come inviata</b>.')}
+ else{st.push('Questo broker accetta solo il suo modulo: tocca <b>Apri modulo</b>.');st.push('Se il modulo chiede un\'email, usa un indirizzo Nascondi la mia email creato in Impostazioni › il tuo nome › iCloud › Nascondi la mia email.');st.push('Se il modulo ha un campo di testo, incolla il testo qui sotto. Poi tocca <b>Segna come inviata</b>.')}
+ if(b.email&&b.form)st.push('Se l\'email torna indietro, usa <b>Apri modulo</b>.');
+ $('dSteps').innerHTML=st.map(x=>'<li>'+x+'</li>').join('');$('sentBtn').textContent=kind==='rem'?'Segna sollecito inviato':'Segna come inviata';setHref();$('dlg').showModal()}
+function setHref(){const to=$('dTo').value.trim(),bcc=cur==='*';$('mailA').href='mailto:'+(bcc?'':to.split(',').map(encodeURIComponent).join(','))+'?'+(bcc?'bcc='+encodeURIComponent(to)+'&':'')+'subject='+encodeURIComponent($('dS').value)+'&body='+encodeURIComponent($('dB').value)}
+['dTo','dS','dB'].forEach(i=>$(i).addEventListener('input',setHref));
+function mark(ids,kind){const t=Date.now();ids.forEach(id=>{const s=S.st[id]=S.st[id]||{};if(kind==='rem')s.remind=t;else{s.sent=s.sent&&!s.done?s.sent:t;delete s.remind;delete s.done}});save();render()}
+$('reg').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset,b=S.brokers.find(x=>x.id===(d.open||d.done||d.undo||d.edit));if(!b)return;
+ if(d.open)openB(b);if(d.done){S.st[b.id].done=Date.now();save();render()}if(d.undo){delete S.st[b.id].done;save();render()}if(d.edit)openEdit(b)});
+$('reg').addEventListener('change',e=>{const id=e.target.dataset.sel;if(id){S.sel[id]=e.target.checked;save()}});
+['q','fReg','fCat','fSt'].forEach(i=>$(i).addEventListener('input',render));
+$('nextBtn').onclick=()=>{const b=visible().find(x=>state(x)[0]==='todo')||visible().find(x=>state(x)[0]==='late'&&!(S.st[x.id]||{}).remind);if(b)openB(b);else{$('nextBtn').textContent='Niente da fare qui ✓';setTimeout(()=>$('nextBtn').textContent='Prossimo da fare →',1800)}};
+const selIds=()=>S.brokers.filter(b=>S.sel[b.id]&&b.email).map(b=>b.id);
+$('bccBtn').onclick=()=>{const ids=selIds();if(!ids.length){$('bccBtn').textContent='Seleziona prima i broker con email';setTimeout(()=>$('bccBtn').textContent='Una email a tutti i selezionati (Ccn)',1800);return}
+ const B=S.brokers.filter(b=>ids.includes(b.id)),L=letter({name:'',reg:S.me.lingua==='it'?'EU':'US',cat:'mkt'},'req');cur='*';curKind='req';
+ $('dT').textContent='Richiesta a '+ids.length+' broker in Ccn';$('dTo').value=B.map(b=>b.email).join(',');$('dS').value=L.s;$('dB').value=L.b.replace('Spett.le ,','Spett.li Signori,').replace('Dear  Privacy Team,','Dear Privacy Team,');
+ $('aliasBox').hidden=true;$('formA').hidden=true;$('mailA').hidden=false;$('dSteps').innerHTML='<li>Metti tutti gli indirizzi in Ccn, non in A, così i broker non si vedono tra loro.</li><li>Il testo è generico: le email singole sono più efficaci.</li>';setHref();$('dlg').showModal()};
+$('sentBtn').onclick=()=>{const ids=cur==='*'?selIds():[cur];if(cur!=='*'&&$('dAlias').value.trim()){(S.st[cur]=S.st[cur]||{}).alias=$('dAlias').value.trim()}mark(ids,curKind);$('dlg').close()};
+$('closeD').onclick=()=>$('dlg').close();
+const cp=(btn,txt)=>{const o=btn.textContent;navigator.clipboard.writeText(txt).then(()=>{btn.textContent='Copiato';setTimeout(()=>btn.textContent=o,1400)}).catch(()=>{btn.textContent='Copia a mano dal campo'})};
+$('cpTo').onclick=()=>cp($('cpTo'),$('dTo').value);$('cpB').onclick=()=>cp($('cpB'),$('dS').value+'\n\n'+$('dB').value);
+let ed=null;
+function openEdit(b){ed=b;$('eT').textContent=b?'Modifica broker':'Nuovo broker';$('eN').value=b?.name||'';$('eE').value=b?.email||'';$('eF').value=b?.form||'';$('eR').value=b?.reg||'EU';$('eC').value=b?.cat||'mkt';$('eDel').hidden=!b;$('edit').showModal()}
+$('addBtn').onclick=()=>openEdit(null);$('eCancel').onclick=()=>$('edit').close();
+$('eSave').onclick=()=>{const v={name:$('eN').value.trim(),email:$('eE').value.trim(),form:$('eF').value.trim(),reg:$('eR').value,cat:$('eC').value};if(!v.name||(!v.email&&!v.form))return;
+ if(ed)Object.assign(ed,v);else S.brokers.push(Object.assign({id:'c'+Date.now(),note:''},v));save();render();$('edit').close()};
+$('eDel').onclick=()=>{S.removed=(S.removed||[]).concat(ed.id);S.brokers=S.brokers.filter(x=>x!==ed);save();render();$('edit').close()};
+$('expBtn').onclick=()=>cp($('expBtn'),JSON.stringify(S));
+$('impBtn').onclick=()=>{$('bkT').value='';$('bkE').textContent='';$('bk').showModal()};$('bkC').onclick=()=>$('bk').close();
+$('bkOk').onclick=()=>{try{const n=JSON.parse($('bkT').value);if(!n||!Array.isArray(n.brokers))throw 0;S=Object.assign(S,n);save();location.reload()}catch(e){$('bkE').textContent='Testo non valido'}};
+modeNote();gate();render();
+}
+</script>
+</body>
+</html>

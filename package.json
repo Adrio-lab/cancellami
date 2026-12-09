@@ -1,0 +1,15 @@
+{
+  "name": "cancellami",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w apps/web",
+    "build": "npm run build -w apps/web",
+    "test": "npm test -w packages/core",
+    "check": "npm run check -w packages/core && npm run check -w apps/web"
+  }
+}

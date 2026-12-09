@@ -1,0 +1,9 @@
+{
+  "name": "cancellami",
+  "compatibility_date": "2026-12-01",
+  // only static files: no Worker code, no server, nothing that could see the visitor's data
+  "assets": {
+    "directory": "./apps/web/dist",
+    "not_found_handling": "single-page-application"
+  }
+}
