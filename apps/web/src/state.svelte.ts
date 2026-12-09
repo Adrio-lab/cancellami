@@ -38,3 +38,17 @@ export function wipe() {
   }
   Object.assign(app, loadSaved(null));
 }
+
+/** Records that the email (or the form) went out. A reminder keeps the first sending date. */
+export function markSent(id: string, kind: 'request' | 'reminder', alias?: string) {
+  const r = (app.requests[id] ??= {});
+  const now = Date.now();
+  if (kind === 'reminder') r.remindedAt = now;
+  else {
+    r.sentAt = now;
+    delete r.remindedAt;
+    delete r.closedAt;
+    delete r.outcome;
+  }
+  if (alias?.trim()) r.alias = alias.trim();
+}
