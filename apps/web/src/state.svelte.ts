@@ -52,3 +52,30 @@ export function markSent(id: string, kind: 'request' | 'reminder', alias?: strin
   }
   if (alias?.trim()) r.alias = alias.trim();
 }
+
+/** "Ha risposto": every outcome but a request for a document closes the request. */
+export function setOutcome(id: string, outcome: 'deleted' | 'asks-id' | 'refused' | 'not-found') {
+  const r = (app.requests[id] ??= {});
+  r.outcome = outcome;
+  if (outcome === 'asks-id') delete r.closedAt;
+  else r.closedAt = Date.now();
+}
+
+export function reopen(id: string) {
+  const r = app.requests[id];
+  if (!r) return;
+  delete r.closedAt;
+  delete r.outcome;
+}
+
+/** Replaces everything with a backup; false if the text is not one. */
+export function restore(text: string): boolean {
+  try {
+    const raw = JSON.parse(text);
+    if (!raw || typeof raw !== 'object' || !('profile' in raw)) return false;
+    Object.assign(app, loadSaved(raw), { intro: false });
+    return true;
+  } catch {
+    return false;
+  }
+}

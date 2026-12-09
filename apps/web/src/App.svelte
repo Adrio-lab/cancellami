@@ -6,7 +6,7 @@
   import Mode from './steps/Mode.svelte';
   import Profile from './steps/Profile.svelte';
   import Requests from './steps/Requests.svelte';
-  import Soon from './steps/Soon.svelte';
+  import Register from './steps/Register.svelte';
   import Toast from './Toast.svelte';
 
   function back() {
@@ -55,7 +55,7 @@
       {#if app.step === 0}<Profile />
       {:else if app.step === 1}<Mode />
       {:else if app.step === 2}<Requests />
-      {:else}<Soon title="Le tue richieste" phase={5} />{/if}
+      {:else}<Register />{/if}
     </div>
   {/key}
 </main>
