@@ -54,9 +54,9 @@ test('an EU broker gets Italian, and the steps follow the send mode', async ({ p
 
 test('a broker with only a form leads to the form', async ({ page }) => {
   await withSave(page, { step: 2 });
-  await page.getByRole('button', { name: 'Spokeo' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Richiesta a Spokeo' });
-  await expect(dialog.getByRole('link', { name: 'Apri modulo' })).toHaveAttribute('href', 'https://www.spokeo.com/optout');
+  await page.getByRole('button', { name: 'PimEyes' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Richiesta a PimEyes' });
+  await expect(dialog.getByRole('link', { name: 'Apri modulo' })).toHaveAttribute('href', 'https://pimeyes.com/en/opt-out-request-form');
   await expect(dialog.getByRole('link', { name: /Apri in/ })).toHaveCount(0);
 });
 
