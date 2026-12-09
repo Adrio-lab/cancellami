@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { saved, withSave } from './helpers';
 
 test('the page never gets wider than the screen', async ({ page }) => {
-  for (const step of [0, 1, 2, 3]) {
+  for (const step of [0, 1, 2, 3, 4]) {
     await withSave(page, { step });
     const [doc, win] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
     expect(doc, `step ${step}`).toBeLessThanOrEqual(win);

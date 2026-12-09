@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { profileReady } from '@cancellami/core';
+  import { profileReady, REGISTER_STEP } from '@cancellami/core';
+  import Safe from './steps/Safe.svelte';
   import { app, go, save, STEPS } from './state.svelte';
   import Icon from './Icon.svelte';
   import Intro from './steps/Intro.svelte';
@@ -37,7 +38,7 @@
 </script>
 
 {#if app.intro}
-  <Intro onstart={() => { app.intro = false; go(0); }} onresume={hasRegister ? () => { app.intro = false; go(3); } : undefined} />
+  <Intro onstart={() => { app.intro = false; go(0); }} onresume={hasRegister ? () => { app.intro = false; go(REGISTER_STEP); } : undefined} onrestored={() => { app.intro = false; go(REGISTER_STEP); }} />
 {:else}
 <header>
   <button class="back" onclick={back} aria-label="Indietro">
@@ -55,6 +56,7 @@
       {#if app.step === 0}<Profile />
       {:else if app.step === 1}<Mode />
       {:else if app.step === 2}<Requests />
+      {:else if app.step === 3}<Safe />
       {:else}<Register />{/if}
     </div>
   {/key}

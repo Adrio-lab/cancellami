@@ -18,6 +18,19 @@
   {:else if name === 'mail'}
     <rect x="7" y="11" width="34" height="26" rx="4" />
     <path d="M8 13l16 13 16-13" />
+  {:else if name === 'home'}
+    <rect x="13" y="5" width="22" height="38" rx="4" />
+    <path d="M24 17v12M18 23h12" />
+  {:else if name === 'upload'}
+    <path d="M24 32V8M14 17l10-10 10 10M10 40h28" />
+  {:else if name === 'grid'}
+    <rect x="9" y="9" width="12" height="12" rx="3" /><rect x="27" y="9" width="12" height="12" rx="3" />
+    <rect x="9" y="27" width="12" height="12" rx="3" /><rect x="27" y="27" width="12" height="12" rx="3" />
+  {:else if name === 'db'}
+    <ellipse cx="24" cy="12" rx="14" ry="5" />
+    <path d="M10 12v24c0 2.8 6.3 5 14 5s14-2.2 14-5V12M10 24c0 2.8 6.3 5 14 5s14-2.2 14-5" />
+  {:else if name === 'call'}
+    <path d="M14 7l6 9-4 4a22 22 0 0 0 12 12l4-4 9 6-3 6c-14 2-30-14-28-28z" />
   {:else if name === 'back'}
     <path d="M28 12L16 24l12 12" />
   {:else if name === 'plus'}

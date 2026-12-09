@@ -73,7 +73,7 @@
   {/each}
 </ul>
 
-<button class="next" onclick={() => go(3)}>Vai al registro</button>
+<button class="next" onclick={() => go(3)}>Continua</button>
 <p class="small">Puoi fermarti quando vuoi: il conto resta qui e riprendi da dove eri.</p>
 
 <MailDialog bind:this={mail} onnext={writeNext} />

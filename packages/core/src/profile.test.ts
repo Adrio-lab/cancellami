@@ -8,7 +8,7 @@ describe('loadSaved', () => {
   });
   it('keeps a good save and clamps the step', () => {
     const s = loadSaved({ step: 9, intro: false, profile: { name: 'Ada Lovelace', emails: ['ada@example.com'] }, mode: 'mail-app' });
-    expect(s.step).toBe(3);
+    expect(s.step).toBe(4);
     expect(s.mode).toBe('mail-app');
     expect(s.profile.phones).toEqual([]);
   });

@@ -4,7 +4,7 @@
   import Icon from '../Icon.svelte';
   import MailDialog from '../MailDialog.svelte';
   import Stamp from '../Stamp.svelte';
-  import { app, go, reopen, restore, setOutcome, wipe } from '../state.svelte';
+  import { app, downloadBackup, go, reopen, restoreFile, setOutcome, wipe } from '../state.svelte';
   import { toast } from '../toaster.svelte';
 
   const ORDER: State[] = ['late', 'complaint', 'reminded', 'waiting', 'closed'];
@@ -12,10 +12,8 @@
   let mail: MailDialog;
   let answer: HTMLDialogElement;
   let complaint: HTMLDialogElement;
-  let backup: HTMLDialogElement;
+  let picker: HTMLInputElement;
   let current = $state<Broker | null>(null);
-  let pasted = $state('');
-  let pasteError = $state(false);
   let confirmWipe = $state(false);
 
   const rows = $derived(
@@ -48,9 +46,10 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function doRestore() {
-    pasteError = !restore(pasted);
-    if (!pasteError) { backup.close(); toast.show('Backup importato'); }
+  async function loadFile(e: Event) {
+    const f = (e.currentTarget as HTMLInputElement).files?.[0];
+    if (!f) return;
+    toast.show((await restoreFile(f)) ? 'Backup caricato' : 'Questo file non è un backup di Cancellami', 'check');
   }
 </script>
 
@@ -102,8 +101,9 @@
 </div>
 
 <div class="more">
-  <button class="text" onclick={() => copy(JSON.stringify($state.snapshot(app)), 'Backup')}>Copia backup</button>
-  <button class="text" onclick={() => { pasted = ''; pasteError = false; backup.showModal(); }}>Importa backup</button>
+  <button class="text" onclick={() => { downloadBackup(); toast.show('Backup salvato', 'download'); }}>Scarica backup</button>
+  <button class="text" onclick={() => picker.click()}>Carica backup</button>
+  <input bind:this={picker} type="file" accept=".json,application/json" hidden onchange={loadFile} data-testid="backup-file" />
   {#if !confirmWipe}
     <button class="text danger" onclick={() => (confirmWipe = true)}>Cancella tutto</button>
   {:else}
@@ -138,14 +138,6 @@
   <button class="text" onclick={() => complaint.close()}>Chiudi</button>
 </dialog>
 
-<dialog bind:this={backup} aria-labelledby="bk-t" onclick={(e) => e.target === backup && backup.close()}>
-  <h2 id="bk-t">Importa backup</h2>
-  <p class="small">Incolla il testo copiato con "Copia backup" sull'altro dispositivo. Sostituisce quello che c'è qui.</p>
-  <textarea rows="6" bind:value={pasted}></textarea>
-  {#if pasteError}<p class="err">Questo testo non è un backup di Cancellami.</p>{/if}
-  <button class="primary" disabled={!pasted.trim()} onclick={doRestore}>Importa</button>
-  <button class="text" onclick={() => backup.close()}>Annulla</button>
-</dialog>
 
 <style>
   .tally { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -172,7 +164,6 @@
   .danger { color: #b42318; }
   .confirm { font-size: 14px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
   .small { margin: 0; font-size: 13px; font-weight: 330; line-height: 1.4; color: var(--muted); }
-  .err { margin: 0; color: #b42318; font-size: 14px; }
   dialog { border: none; border-radius: 24px; padding: 22px; width: min(92vw, 480px); max-height: 92dvh; box-sizing: border-box; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2); color: var(--ink); overflow-y: auto; }
   dialog[open] { display: grid; gap: 12px; }
   dialog::backdrop { background: rgba(0, 0, 0, 0.35); }

@@ -10,7 +10,7 @@ test('no accessibility problems on any screen', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   expect(await axe(page), 'ingresso').toEqual([]);
   const now = await page.evaluate(() => Date.now());
-  for (const step of [0, 1, 2, 3]) {
+  for (const step of [0, 1, 2, 3, 4]) {
     await withSave(page, { step, requests: { acxiom: { sentAt: now - 35 * DAY } } });
     expect(await axe(page), `passo ${step + 1}`).toEqual([]);
   }

@@ -18,11 +18,15 @@ export interface Saved {
   requests: Record<string, RequestRecord>;
   /** brokers the visitor chose not to write to */
   excluded: string[];
+  /** last time the visitor saved a backup file */
+  backedUpAt?: number;
 }
 
 export const DEFAULT_SAVED: Saved = { v: 1, intro: true, step: 0, profile: EMPTY_PROFILE, mode: 'hide-my-email', lang: 'auto', requests: {}, excluded: [] };
 
-export const STEPS = ['I tuoi dati', 'Come invii', 'Richieste', 'Registro'] as const;
+export const STEPS = ['I tuoi dati', 'Come invii', 'Richieste', 'Al sicuro', 'Registro'] as const;
+export const REGISTER_STEP = STEPS.length - 1;
+export const SAFE_STEP = STEPS.length - 2;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const isEmail = (s: string) => EMAIL.test(s.trim());
@@ -46,6 +50,7 @@ export function loadSaved(raw: unknown): Saved {
     lang: r.lang === 'it' || r.lang === 'en' ? r.lang : 'auto',
     requests: r.requests && typeof r.requests === 'object' ? r.requests : {},
     excluded: Array.isArray(r.excluded) ? r.excluded.filter((e) => typeof e === 'string') : [],
+    ...(typeof r.backedUpAt === 'number' ? { backedUpAt: r.backedUpAt } : {}),
   };
   // no profile, no requests: the steps after the first one cannot be shown
   if (!profileReady(s.profile)) s.step = 0;

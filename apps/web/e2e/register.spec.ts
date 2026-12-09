@@ -5,7 +5,7 @@ test('reminder, complaint, outcome and wipe', async ({ page }) => {
   await page.goto('/');
   const now = await page.evaluate(() => Date.now());
   await withSave(page, {
-    step: 3,
+    step: 4,
     requests: {
       acxiom: { sentAt: now - 35 * DAY },
       criteo: { sentAt: now - 50 * DAY, remindedAt: now - 10 * DAY },
@@ -41,14 +41,15 @@ test('reminder, complaint, outcome and wipe', async ({ page }) => {
   expect(await saved(page)).toBeNull();
 });
 
-test('a backup moves everything to another browser', async ({ page, context }) => {
-  await withSave(page, { step: 3, requests: { acxiom: { sentAt: 1_800_000_000_000 } } });
-  const text = await page.evaluate(() => localStorage.getItem('cancellami')!);
+test('a backup file moves everything to another browser', async ({ page, context }) => {
+  await withSave(page, { step: 4, requests: { acxiom: { sentAt: 1_800_000_000_000 } } });
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Scarica backup' }).click();
+  const file = await (await download).path();
   const other = await context.browser()!.newPage({ baseURL: 'http://localhost:4174' });
-  await withSave(other, { step: 3, requests: {} });
-  await other.getByRole('button', { name: 'Importa backup' }).click();
-  await other.getByRole('dialog', { name: 'Importa backup' }).locator('textarea').fill(text);
-  await other.getByRole('button', { name: 'Importa', exact: true }).click();
+  await other.goto('/');
+  await other.getByTestId('backup-file').setInputFiles(file);
+  await expect(other.getByRole('heading', { name: 'Le tue richieste' })).toBeVisible();
   await expect(other.getByRole('listitem').filter({ hasText: 'Acxiom' })).toBeVisible();
   await other.close();
 });

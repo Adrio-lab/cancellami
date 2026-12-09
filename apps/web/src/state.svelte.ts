@@ -82,3 +82,22 @@ export function restore(text: string): boolean {
     return false;
   }
 }
+
+/** The backup as a file: one tap, lands in Downloads (or Files on iPhone). */
+export function downloadBackup() {
+  const day = new Date();
+  const name = `cancellami-backup-${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}.json`;
+  app.backedUpAt = Date.now();
+  const url = URL.createObjectURL(new Blob([JSON.stringify($state.snapshot(app), null, 1)], { type: 'application/json' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+/** Reads a backup file chosen by the visitor. */
+export async function restoreFile(file: File): Promise<boolean> {
+  if (file.size > 2_000_000) return false;
+  return restore(await file.text());
+}

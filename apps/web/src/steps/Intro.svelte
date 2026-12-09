@@ -3,8 +3,20 @@
   import { BROKERS } from '@cancellami/core';
   import BooLogo from '../BooLogo.svelte';
   import Privacy from '../Privacy.svelte';
+  import Why from '../Why.svelte';
 
-  let { onstart, onresume }: { onstart: () => void; onresume?: () => void } = $props();
+  import { restoreFile } from '../state.svelte';
+  import { toast } from '../toaster.svelte';
+
+  let { onstart, onresume, onrestored }: { onstart: () => void; onresume?: () => void; onrestored: () => void } = $props();
+  let picker: HTMLInputElement;
+
+  async function load(e: Event) {
+    const f = (e.currentTarget as HTMLInputElement).files?.[0];
+    if (!f) return;
+    if (await restoreFile(f)) { toast.show('Backup caricato'); onrestored(); }
+    else toast.show('Questo file non è un backup di Cancellami', 'close');
+  }
 
   const stamps = [
     { name: 'Acxiom', label: 'CANCELLATO', tone: 'done' },
@@ -23,16 +35,19 @@
   </ol>
 
   <h1>Fatti cancellare</h1>
-  <p class="sub">Scrivi a {BROKERS.length} data broker per farti togliere dai loro archivi. Gratis, e i tuoi dati non escono dal browser.</p>
+  <p class="sub">{BROKERS.length} aziende comprano e rivendono i tuoi dati. Hai il diritto di chiedere che li cancellino: noi scriviamo le richieste, tu premi Invia. Gratis.</p>
+  <Why />
   <button class="next start" onclick={onstart}>Inizia</button>
-  {#if onresume}<button class="text resume" onclick={onresume}>Riprendi da dove eri</button>{/if}
+  {#if onresume}<button class="text resume" onclick={onresume}>Riprendi da dove eri</button>
+  {:else}<button class="text resume" onclick={() => picker.click()}>Hai un backup? Caricalo</button>{/if}
+  <input bind:this={picker} type="file" accept=".json,application/json" hidden onchange={load} data-testid="backup-file" />
   <div class="foot"><Privacy /></div>
 </section>
 
 <style>
   .intro {
     min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); box-sizing: border-box; display: grid;
-    grid-template-rows: 1fr auto auto auto auto auto auto; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 20px; padding: 24px 0 20px; overflow: hidden;
+    grid-template-rows: 1fr; grid-auto-rows: auto; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 20px; padding: 24px 0 20px; overflow: hidden;
   }
   .brand { align-self: center; margin-top: -6vh; animation: in 0.9s 0.05s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
   .stage { list-style: none; margin: 8px 0 12px; padding: 0; width: min(340px, 86vw); display: grid; gap: 10px; }

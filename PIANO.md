@@ -77,7 +77,7 @@ Non servono: Worker con API, Durable Object, Turnstile, quote, OpenAI. **Questa 
 ## 4. Percorso e schermate
 
 ```
-Ingresso → 1 I tuoi dati → 2 Come invii → 3 Richieste → 4 Registro
+Ingresso → 1 I tuoi dati → 2 Come invii → 3 Richieste → 4 Al sicuro → 5 Registro
                                                       ↺ si torna qui nei giorni dopo
 ```
 
@@ -129,7 +129,13 @@ Automatica (italiano ai broker UE, inglese agli altri) · Italiano · Inglese.
   aspettarsi (conferma via email, a volte un documento).
 - Contatore "12 di 74 fatti". Si può interrompere e riprendere.
 
-### 4. Registro: "Le tue richieste"
+### 4. Al sicuro: "Metti al sicuro le tue richieste"
+
+Due tasselli stile WeTransfer, cerchio nero e una riga: **Aggiungi alla schermata Home** (su Android/Chrome apre il
+prompt di installazione; su iPhone i passi) e **Scarica il backup** (un file .json). Sotto ciascuno, un testo
+sottolineato apre i passi in dettaglio. Il backup si ricarica dall'ingresso con "Hai un backup? Caricalo".
+
+### 5. Registro: "Le tue richieste"
 
 - Contatore a timbri in alto. Elenco ordinato per urgenza: scaduti → in attesa → da fare → chiusi.
 - Ogni riga: nome, timbro di stato con giorni rimasti, azioni.
