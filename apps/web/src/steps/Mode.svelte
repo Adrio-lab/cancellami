@@ -50,10 +50,14 @@
       <div class="link">
         {#if connected()}
           <p><b>Gmail collegato</b>: {gmail.email}. Le email partono da qui con un tocco e nel registro puoi controllare le risposte.</p>
+          {#if !gmail.canRead}
+            <p class="err" role="alert">Google ha dato solo il permesso di inviare: senza quello di lettura l'app non vede le risposte. Ricollega e spunta tutte le caselle.</p>
+            <button class="ghost" onclick={() => connect(true)}>Ricollega Gmail</button>
+          {/if}
           <button class="text" onclick={disconnect}>Scollega</button>
         {:else}
           <p><b>Facoltativo:</b> collega Gmail e le email partono da qui con un tocco; poi l'app guarda da sola se i broker hanno risposto. Il permesso resta in questa pagina e scade dopo un'ora.</p>
-          <button class="ghost" onclick={connect}>Collega Gmail</button>
+          <button class="ghost" onclick={() => connect()}>Collega Gmail</button>
           {#if gmail.error}<p class="err" role="alert">{gmail.error}</p>{/if}
         {/if}
       </div>

@@ -6,7 +6,7 @@ export const ANSWER_DAYS = 30;
 /** after the reminder */
 export const REMINDER_DAYS = 7;
 
-export type State = 'todo' | 'waiting' | 'late' | 'reminded' | 'complaint' | 'closed';
+export type State = 'todo' | 'waiting' | 'answered' | 'bounced' | 'late' | 'reminded' | 'complaint' | 'closed';
 
 export interface Status {
   state: State;
@@ -25,6 +25,11 @@ export function daysBetween(from: number, to: number): number {
 export function statusOf(r: RequestRecord | undefined, now: number): Status {
   if (!r?.sentAt) return { state: 'todo', daysLeft: null };
   if (r.closedAt) return { state: 'closed', daysLeft: null };
+  // a reply newer than the last thing sent: the visitor reads it and picks the outcome
+  if (r.reply && r.reply.at >= (r.remindedAt ?? r.sentAt)) {
+    if (r.reply.bounced) return { state: 'bounced', daysLeft: null };
+    if (r.outcome !== 'asks-id' || r.reply.at > (r.outcomeAt ?? 0)) return { state: 'answered', daysLeft: null };
+  }
   if (r.remindedAt) {
     const left = REMINDER_DAYS - daysBetween(r.remindedAt, now);
     return left > 0 ? { state: 'reminded', daysLeft: left } : { state: 'complaint', daysLeft: 0 };

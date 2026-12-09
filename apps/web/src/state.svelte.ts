@@ -52,6 +52,8 @@ export function markSent(id: string, kind: 'request' | 'reminder', alias?: strin
     delete r.remindedAt;
     delete r.closedAt;
     delete r.outcome;
+    delete r.outcomeAt;
+    delete r.reply;
   }
   if (alias?.trim()) r.alias = alias.trim();
   if (threadId) r.gmailThreadId = threadId;
@@ -61,6 +63,7 @@ export function markSent(id: string, kind: 'request' | 'reminder', alias?: strin
 export function setOutcome(id: string, outcome: 'deleted' | 'asks-id' | 'refused' | 'not-found') {
   const r = (app.requests[id] ??= {});
   r.outcome = outcome;
+  r.outcomeAt = Date.now();
   if (outcome === 'asks-id') delete r.closedAt;
   else r.closedAt = Date.now();
 }
@@ -70,6 +73,7 @@ export function reopen(id: string) {
   if (!r) return;
   delete r.closedAt;
   delete r.outcome;
+  delete r.outcomeAt;
 }
 
 /** Replaces everything with a backup; false if the text is not one. */

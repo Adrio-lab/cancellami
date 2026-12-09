@@ -21,4 +21,16 @@ describe('daysBetween', () => {
   it('ignores daylight saving time', () => {
     expect(daysBetween(at(2026, 3, 28, 23), at(2026, 3, 30, 0))).toBe(2);
   });
+  it('shows a reply newer than the last email, until the visitor picks the outcome', () => {
+    const sentAt = at(2026, 1, 1), now = at(2026, 1, 5);
+    expect(statusOf({ sentAt, reply: { at: at(2026, 1, 3), from: '', snippet: '' } }, now).state).toBe('answered');
+    expect(statusOf({ sentAt, reply: { at: at(2026, 1, 3), from: '', snippet: '', bounced: true } }, now).state).toBe('bounced');
+    expect(statusOf({ sentAt, closedAt: now, outcome: 'deleted', reply: { at: at(2026, 1, 3), from: '', snippet: '' } }, now).state).toBe('closed');
+    // asked for a document: waiting again until a newer reply arrives
+    const asked = { sentAt, outcome: 'asks-id' as const, outcomeAt: at(2026, 1, 4), reply: { at: at(2026, 1, 3), from: '', snippet: '' } };
+    expect(statusOf(asked, now).state).toBe('waiting');
+    expect(statusOf({ ...asked, reply: { ...asked.reply, at: at(2026, 1, 5) } }, now).state).toBe('answered');
+    // a reply older than the reminder does not count
+    expect(statusOf({ sentAt, remindedAt: at(2026, 1, 4), reply: { at: at(2026, 1, 3), from: '', snippet: '' } }, now).state).toBe('reminded');
+  });
 });

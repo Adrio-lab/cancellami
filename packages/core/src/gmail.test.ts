@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BROKERS } from './catalog';
-import { classifyReply, encodeHeader, rawMessage, replyQuery } from './gmail';
+import { classifyReply, encodeHeader, isBounce, rawMessage, replyQuery, replySenders } from './gmail';
 
 const fromB64url = (s: string) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)));
 
@@ -20,8 +20,22 @@ describe('rawMessage', () => {
 describe('replyQuery', () => {
   it('searches the broker domains from the day before sending', () => {
     const acx = BROKERS.find((b) => b.id === 'acxiom')!;
-    expect(replyQuery(acx, new Date(2026, 11, 9, 12).getTime())).toBe('from:(acxiom.com) after:2026/12/8');
+    const q = replyQuery(acx, new Date(2026, 11, 9, 12).getTime());
+    expect(q).toMatch(/^from:\(acxiom\.com OR acxiom\) -in:sent -in:chats after:2026\/12\/8 \{subject:\(privacy OR /);
+    expect(q).toContain('"Article 17"');
   });
+  it('also matches the brand in the sender name, for replies sent through OneTrust or Zendesk', () => {
+    expect(replySenders(BROKERS.find((b) => b.id === 'liveramp')!)).toEqual(['liveramp.com', 'liveramp']);
+    expect(replySenders(BROKERS.find((b) => b.id === 'clearbit')!)).toEqual(['hubspot.com', 'clearbit.com', 'hubspot', 'clearbit']);
+  });
+});
+
+describe('isBounce', () => {
+  it('spots an email that came back', () => {
+    expect(isBounce('Mail Delivery Subsystem <mailer-daemon@googlemail.com>', 'Address not found')).toBe(true);
+    expect(isBounce('Privacy <privacy@x.com>', "Your message couldn't be delivered: Recipient address rejected")).toBe(true);
+  });
+  it('leaves a real reply alone', () => expect(isBounce('Privacy <privacy@x.com>', 'Your data has been deleted.')).toBe(false));
 });
 
 describe('classifyReply', () => {

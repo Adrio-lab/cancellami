@@ -1,9 +1,12 @@
 <script lang="ts">
   /** Step 3: the brokers, all chosen by default; one email at a time, "Fatto, il prossimo" moves on. */
-  import { BROKERS, type Category, CATEGORY_LABEL, nextTodo, REGION_LABEL, type Region, statusOf, todo } from '@cancellami/core';
+  import { BROKERS, type Category, CATEGORY_LABEL, mailFor, nextTodo, REGION_LABEL, type Region, statusOf, todo } from '@cancellami/core';
+  import { gmail, gmailAvailable, send } from '../gmail.svelte';
+  import Icon from '../Icon.svelte';
   import MailDialog from '../MailDialog.svelte';
   import Stamp from '../Stamp.svelte';
-  import { app, go } from '../state.svelte';
+  import { app, go, markSent } from '../state.svelte';
+  import { toast } from '../toaster.svelte';
 
   type Filter = '' | Region | Category;
   const FILTERS: { id: Filter; name: string }[] = [
@@ -31,6 +34,46 @@
     if (b) mail.open(b);
   }
 
+  // Gmail connected: every broker with an email address in one go, one message at a time
+  const byMail = $derived(left.filter((b) => b.emails.length));
+  const canBulk = $derived(gmailAvailable && app.mode === 'gmail' && byMail.length > 1);
+  let bulk: HTMLDialogElement;
+  let bulkState = $state<'ask' | 'sending' | 'done'>('ask');
+  let bulkDone = $state(0);
+  let bulkTotal = $state(0);
+  let bulkError = $state('');
+  let stop = false;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  function openBulk() {
+    bulkState = 'ask';
+    bulkError = '';
+    bulk.showModal();
+  }
+
+  async function sendAll() {
+    const list = byMail;
+    bulkTotal = list.length;
+    bulkDone = 0;
+    bulkError = '';
+    stop = false;
+    bulkState = 'sending';
+    for (const b of list) {
+      if (stop) break;
+      try {
+        const thread = await send(mailFor(b, app, 'request'));
+        markSent(b.id, 'request', undefined, thread);
+        bulkDone++;
+      } catch (e) {
+        bulkError = `Mi sono fermato a ${b.name}: ${(e as Error).message}`;
+        break;
+      }
+      await wait(1500); // calm pace: Gmail does not like bursts
+    }
+    bulkState = 'done';
+    if (bulkDone) toast.show(`${bulkDone} email inviate`, 'check');
+  }
+
   const allOn = $derived(shown.every((b) => !app.excluded.includes(b.id)));
   function toggleShown() {
     const ids = new Set(shown.map((b) => b.id));
@@ -44,6 +87,10 @@
   <span class="value">{doneCount} di {chosen.length}</span>
   <span class="q">{left.length ? (doneCount ? 'Scrivi al prossimo' : 'Scrivi al primo') : 'Tutte inviate'}</span>
 </button>
+
+{#if canBulk}
+  <button class="ghost bulk" onclick={openBulk}><Icon name="gmail" size={20} />Invia a tutti quelli con email ({byMail.length})</button>
+{/if}
 
 <div class="filters" role="radiogroup" aria-label="Filtra i broker">
   {#each FILTERS as f (f.id)}
@@ -78,6 +125,26 @@
 
 <MailDialog bind:this={mail} onnext={writeNext} />
 
+<dialog bind:this={bulk} class="bulkbox" aria-labelledby="bulk-title" oncancel={(e) => bulkState === 'sending' && e.preventDefault()}>
+  {#if bulkState === 'ask'}
+    <h2 id="bulk-title">Invio {byMail.length} richieste?</h2>
+    <p>Partono da {gmail.email || 'il tuo Gmail'}, una ogni due secondi circa, ognuna con il testo giusto per quel broker. Le trovi poi tra le email inviate.</p>
+    {#if left.length > byMail.length}<p class="small">{left.length - byMail.length} broker accettano solo il modulo: quelli restano da fare uno per uno.</p>{/if}
+    <button class="primary" onclick={sendAll}>Invia {byMail.length} email</button>
+    <button class="ghost" onclick={() => bulk.close()}>Annulla</button>
+  {:else}
+    <h2 id="bulk-title">{bulkState === 'sending' ? 'Invio in corso…' : bulkError ? 'Invio interrotto' : 'Fatto'}</h2>
+    <div class="meter" role="progressbar" aria-valuemin={0} aria-valuemax={bulkTotal} aria-valuenow={bulkDone}><span style="width:{bulkTotal ? (bulkDone / bulkTotal) * 100 : 0}%"></span></div>
+    <p><b>{bulkDone} di {bulkTotal}</b> inviate.{bulkState === 'sending' ? ' Tieni aperta questa pagina.' : ''}</p>
+    {#if bulkError}<p class="notice">{bulkError} Puoi riprovare: ripartirà da dove si è fermato.</p>{/if}
+    {#if bulkState === 'sending'}
+      <button class="ghost" onclick={() => (stop = true)}>Ferma</button>
+    {:else}
+      <button class="primary" onclick={() => bulk.close()}>Chiudi</button>
+    {/if}
+  {/if}
+</dialog>
+
 <style>
   .ask {
     display: grid; gap: 2px; justify-items: start; text-align: left; border-radius: 16px; padding: 14px 18px; width: 100%;
@@ -102,5 +169,13 @@
   .who { display: grid; gap: 1px; text-align: left; background: none; padding: 10px 0; border-radius: 8px; }
   .name { font-size: 16px; font-weight: 480; }
   .meta { font-size: 13px; font-weight: 330; color: var(--muted); }
+  .bulk { width: 100%; }
+  .bulkbox { display: none; box-sizing: border-box; margin: auto; border: 0; border-radius: 20px; padding: 24px; width: min(420px, calc(100vw - 32px)); background: var(--canvas); color: var(--ink); }
+  .bulkbox[open] { display: grid; gap: 12px; }
+  .bulkbox::backdrop { background: rgb(0 0 0 / 0.4); }
+  .bulkbox h2 { margin: 0; font-size: 22px; font-weight: 540; }
+  .bulkbox p { margin: 0; font-size: 15px; font-weight: 330; line-height: 1.45; }
+  .meter { height: 10px; border-radius: 10px; background: var(--surface-soft); overflow: hidden; }
+  .meter span { display: block; height: 100%; background: var(--ink); transition: width 0.3s; }
   .small { margin: 0; font-size: 13px; font-weight: 330; line-height: 1.4; color: var(--muted); }
 </style>

@@ -1,14 +1,15 @@
 <script lang="ts">
   /** Step 4: the register. Most urgent first; reminders, answers, complaints, repeat in six months. */
-  import { BROKERS, type Broker, complaintText, GARANTE_URL, gmailSearchUrl, repeatIcs, type State, statusOf, todo } from '@cancellami/core';
+  import { BROKERS, type Broker, complaintText, GARANTE_URL, gmailSearchUrl, repeatIcs, reportUrl, type State, statusOf, todo } from '@cancellami/core';
+  import { onMount } from 'svelte';
   import Icon from '../Icon.svelte';
   import MailDialog from '../MailDialog.svelte';
   import Stamp from '../Stamp.svelte';
   import { app, downloadBackup, go, reopen, restoreFile, setOutcome, wipe } from '../state.svelte';
   import { toast } from '../toaster.svelte';
-  import { checkReplies, gmail, gmailAvailable } from '../gmail.svelte';
+  import { checkReplies, connect, connected, gmail, gmailAvailable } from '../gmail.svelte';
 
-  const ORDER: State[] = ['late', 'complaint', 'reminded', 'waiting', 'closed'];
+  const ORDER: State[] = ['answered', 'bounced', 'late', 'complaint', 'reminded', 'waiting', 'closed'];
   const now = Date.now();
   let mail: MailDialog;
   let answer: HTMLDialogElement;
@@ -49,16 +50,24 @@
 
   const canCheck = $derived(gmailAvailable && app.mode === 'gmail');
   let progress = $state('');
-  async function check() {
+  let noRead = $state(false);
+  async function check(quiet = false) {
+    noRead = false;
     try {
-      const n = await checkReplies(BROKERS, (d, t) => (progress = `${d + 1} di ${t}`));
-      toast.show(n ? (n === 1 ? '1 risposta nuova' : `${n} risposte nuove`) : 'Nessuna risposta nuova', n ? 'check' : 'close');
+      const { fresh, closed } = await checkReplies(BROKERS, (d, t) => (progress = `${d + 1} di ${t}`));
+      if (fresh || !quiet) toast.show(fresh ? `${fresh === 1 ? '1 risposta nuova' : `${fresh} risposte nuove`}${closed ? `, ${closed} chius${closed === 1 ? 'a' : 'e'}` : ''}` : 'Nessuna risposta nuova', fresh ? 'check' : 'close');
     } catch (e) {
-      toast.show((e as Error).message, 'close');
+      if (!gmail.canRead && connected()) noRead = true;
+      else if (!quiet) toast.show((e as Error).message, 'close');
     } finally {
       progress = '';
     }
   }
+  async function reconnect() {
+    if (await connect(true)) check();
+  }
+  // already connected in this visit: look for replies straight away
+  onMount(() => { if (canCheck && connected() && rows.some((x) => x.st.state !== 'closed')) check(true); });
   const day = (t: number) => new Date(t).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
 
   async function loadFile(e: Event) {
@@ -72,12 +81,15 @@
 
 <div class="tally">
   <div><b>{count('waiting') + count('reminded')}</b><span>in attesa</span></div>
-  <div class="warn"><b>{count('late') + count('complaint')}</b><span>da seguire</span></div>
+  <div class="warn"><b>{count('answered') + count('bounced') + count('late') + count('complaint')}</b><span>da seguire</span></div>
   <div class="ok"><b>{count('closed')}</b><span>chiuse</span></div>
 </div>
 
 {#if canCheck && rows.some((x) => x.st.state !== 'closed')}
-  <button class="primary checker" disabled={gmail.busy} onclick={check}>{gmail.busy ? `Controllo Gmail… ${progress}` : 'Controlla le risposte in Gmail'}</button>
+  <button class="primary checker" disabled={gmail.busy} onclick={() => check()}>{gmail.busy ? `Controllo Gmail… ${progress}` : 'Controlla le risposte in Gmail'}</button>
+  {#if noRead}
+    <p class="notice">Google ha dato all'app il permesso di inviare ma non di leggere, quindi le risposte non si vedono. <button class="text" onclick={reconnect}>Ricollega Gmail</button> e nella finestra di Google spunta tutte le caselle.</p>
+  {/if}
 {/if}
 
 {#if left}
@@ -96,7 +108,16 @@
           <Stamp status={st} />
         </div>
         {#if r?.outcome}<span class="meta">{OUTCOME[r.outcome]}</span>{/if}
-        {#if r?.reply && st.state !== 'closed'}
+        {#if r?.reply?.bounced && st.state === 'bounced'}
+          <div class="reply">
+            <span class="label">L'email è tornata indietro il {day(r.reply.at)}</span>
+            <span class="meta">L'indirizzo non funziona più. {b.form ? 'Usa il modulo del broker e' : 'Puoi'} segnalarcelo, così lo correggiamo per tutti.</span>
+            <div class="acts">
+              {#if b.form}<a class="ghost sm" href={b.form} target="_blank" rel="noopener noreferrer">Apri modulo</a>{/if}
+              <a class="ghost sm" href={reportUrl(b)} target="_blank" rel="noopener noreferrer">Segnala l'indirizzo</a>
+            </div>
+          </div>
+        {:else if r?.reply && st.state !== 'closed'}
           <div class="reply">
             <span class="label">Risposta del {day(r.reply.at)}</span>
             <q>{r.reply.snippet}</q>

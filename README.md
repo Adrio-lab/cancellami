@@ -4,7 +4,7 @@ Web app gratuita e open source (MIT) di boostudio: chiedi a decine di data broke
 cancellare i tuoi dati (art. 17 GDPR) e segui le risposte. Terza sorella di Cutting Mat Wallpaper e
 Funny Sticker Generator: stesso design system, stesso modo di usarla.
 
-Il piano completo è in [PIANO.md](PIANO.md). Stato: **versione 1 completa** (fasi 1-5): ingresso, i tuoi dati, come invii, richieste a 73 broker, registro con
+Il piano completo è in [PIANO.md](PIANO.md). Stato: **versione 1 completa** (fasi 1-5): ingresso, i tuoi dati, come invii, richieste a 58 broker, registro con
 solleciti, esiti, reclamo al Garante, promemoria a 6 mesi, backup e "Cancella tutto". Rifinitura (fase 6) e pubblicazione (fase 7) fatte: test nel browser
 su telefono e computer, accessibilità, icone. Fase 8: Gmail collegato (invio dall'app e controllo delle risposte), da attivare con un ID client
 Google: [GMAIL.md](GMAIL.md). Come pubblicarla: [PUBBLICAZIONE.md](PUBBLICAZIONE.md).
