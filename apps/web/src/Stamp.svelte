@@ -17,6 +17,6 @@
   .todo { color: var(--muted); }
   .waiting, .reminded { color: #7b5cf0; }
   .late, .complaint { color: #c2410c; }
-  .closed { color: var(--success); }
+  .closed { color: #1f7a45; }
   @keyframes stamp { from { opacity: 0; transform: scale(1.8); } }
 </style>

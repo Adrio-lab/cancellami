@@ -107,7 +107,11 @@ Tre tasselli (come i dispositivi di CMW):
 
 - **Nascondi la mia email (Apple)**, badge "consigliato" se il dispositivo è Apple.
 - **Gmail collegato** (facoltativo, §7): invia e controlla le risposte da qui.
-- **La mia app di posta**: qualunque casella, l'app apre l'email già scritta.
+- **Gmail**: "Apri in Gmail" apre l'email già scritta nell'app (iPhone) o sul sito. Nessun permesso.
+- **La mia app di posta**: qualunque altra casella, l'app apre l'email già scritta.
+
+> Aggiornamento dopo la prova su iPhone: il Gmail *collegato* (invio e lettura dal sito) resta per la fase 8;
+> il modo Gmail senza collegamento c'è già.
 
 Sotto il tassello scelto, il riquadro lilla spiega in 2 righe cosa succede. Più la lingua delle email:
 Automatica (italiano ai broker UE, inglese agli altri) · Italiano · Inglese.
@@ -293,6 +297,8 @@ wrangler.jsonc   solo assets: apps/web/dist servito da Cloudflare.
 ---
 
 ## 13. Fasi di lavoro
+
+Stato (9 dicembre 2026): fasi 1-7 fatte, online su `cancellami.lopizzoadriano.workers.dev`. Prossima: fase 8.
 
 1. **Repository**: `Adrio-lab/cancellami` pubblico, MIT, scheletro copiato da FSG, CI, deploy statico su
    Cloudflare Workers.

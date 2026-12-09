@@ -45,7 +45,7 @@
     font: 700 12px/1 var(--mono); border: 2px solid currentColor; border-radius: 6px; padding: 5px 8px; rotate: -3deg; white-space: nowrap;
     animation: stamp 0.45s calc(0.7s + var(--i) * 0.15s) cubic-bezier(0.3, 1.4, 0.5, 1) both;
   }
-  .done { color: var(--success); }
+  .done { color: #1f7a45; }
   .wait { color: #7b5cf0; }
   .late { color: #c2410c; }
   h1 { text-align: center; padding: 0 24px; animation: in 0.8s 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }

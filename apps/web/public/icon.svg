@@ -1,36 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180">
-  <!--
-    App icon: the three stickers of the first screen, simplified (smiley and heart behind, the purple one in front),
-    with the round "Eye" Boo in one light tint of the front colour, like the Cutting Mat icon. iOS rounds the corners itself.
-    Every sticker has its white die-cut border (a stroke painted under the fill) and a soft shadow.
-  -->
+  <!-- App icon: two register rows like the first screen, the front one stamped "done" in green. iOS rounds the corners itself. -->
   <defs>
     <filter id="s" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#000" flood-opacity="0.16"/>
+      <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#000" flood-opacity="0.14"/>
     </filter>
   </defs>
-  <rect width="180" height="180" fill="#FFFFFF"/>
-  <!-- the stickers sit in the middle band, at the same size as the Cutting Mat cards -->
-  <g transform="translate(90 92) scale(0.84) translate(-90 -97)">
-  <g filter="url(#s)" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round" paint-order="stroke">
-    <g transform="rotate(-12 50 74)">
-      <circle cx="50" cy="74" r="28" fill="#F2B705"/>
-    </g>
-    <g transform="rotate(11 130 70) translate(100 42) scale(0.6)">
-      <path d="M50 90C20 68 4 50 4 30A22 22 0 0 1 50 18a22 22 0 0 1 46 12c0 20-16 38-46 60z" fill="#E4572E" stroke-width="11.7"/>
-    </g>
+  <rect width="180" height="180" fill="#F7F7F5"/>
+  <g filter="url(#s)">
+    <rect x="34" y="40" width="112" height="40" rx="12" fill="#FFFFFF" transform="rotate(-6 90 60)"/>
+    <rect x="26" y="78" width="128" height="58" rx="14" fill="#FFFFFF"/>
   </g>
-  <g transform="rotate(-12 50 74)" fill="#1d1d1b">
-    <ellipse cx="41" cy="68" rx="3.6" ry="5.4"/><ellipse cx="59" cy="68" rx="3.6" ry="5.4"/>
-    <path d="M37 81q13 13 26 0" fill="none" stroke="#1d1d1b" stroke-width="3.6" stroke-linecap="round"/>
-  </g>
-  <g transform="rotate(-3 90 108)">
-    <rect x="46" y="64" width="88" height="88" rx="24" fill="#7B5CF0" stroke="#FFFFFF" stroke-width="8" paint-order="stroke" filter="url(#s)"/>
-    <g transform="translate(90 108) scale(0.084) translate(-345.95 -345.95)">
-      <circle cx="345.95" cy="345.95" r="345.95" fill="#E7E0FD"/>
-      <ellipse cx="582.58" cy="324.97" rx="42.56" ry="72.16" fill="#7B5CF0"/>
-      <ellipse cx="420.47" cy="281.84" rx="72.76" ry="49.49" transform="translate(48.69 625.35) rotate(-76.57)" fill="#7B5CF0"/>
-    </g>
-  </g>
+  <rect x="44" y="52" width="44" height="7" rx="3.5" fill="#E6E6E6" transform="rotate(-6 90 60)"/>
+  <rect x="42" y="102" width="30" height="9" rx="4.5" fill="#000000"/>
+  <g transform="rotate(-8 117 107)">
+    <rect x="88" y="88" width="58" height="38" rx="8" fill="none" stroke="#2E9E5B" stroke-width="5"/>
+    <path d="M104 107l8 8 17-17" fill="none" stroke="#2E9E5B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 </svg>

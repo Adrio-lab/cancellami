@@ -16,7 +16,10 @@ export const app = $state(readSaved());
 
 export function save() {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify($state.snapshot(app)));
+    // nothing worth keeping (a fresh start, or right after "Cancella tutto"): leave nothing behind
+    const empty = app.intro && !app.profile.name && !app.profile.emails.length && !Object.keys(app.requests).length;
+    if (empty) localStorage.removeItem(SAVE_KEY);
+    else localStorage.setItem(SAVE_KEY, JSON.stringify($state.snapshot(app)));
   } catch {
     /* private windows may refuse: nothing to do */
   }

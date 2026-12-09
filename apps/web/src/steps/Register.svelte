@@ -153,7 +153,7 @@
   .tally b { font-size: 26px; font-weight: 540; line-height: 1; font-variant-numeric: tabular-nums; }
   .tally span { font-size: 13px; color: var(--muted); }
   .tally .warn b { color: #c2410c; }
-  .tally .ok b { color: var(--success); }
+  .tally .ok b { color: #1f7a45; }
   .ask { border-radius: 16px; padding: 14px 18px; width: 100%; text-align: left; background: var(--block-lilac); }
   .ask .q { font-size: 15px; font-weight: 480; text-decoration: underline; text-underline-offset: 3px; }
   .list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hairline); }
