@@ -81,7 +81,7 @@
   .card :global(h1:focus) { outline: none; }
   .card {
     width: min(100%, 460px); box-sizing: border-box; background: var(--canvas); border-radius: 24px; padding: clamp(20px, 5vw, 28px);
-    display: grid; gap: 16px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
     animation: enter 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
   @keyframes enter { from { opacity: 0; transform: translateY(16px); } }

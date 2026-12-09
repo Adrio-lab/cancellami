@@ -90,7 +90,8 @@
     flex: none; padding: 8px 14px; border-radius: 50px; background: var(--surface-soft); font-size: 15px; font-weight: 480; cursor: pointer; white-space: nowrap;
   }
   .filters label.on { background: var(--ink); color: var(--canvas); }
-  .filters input { position: absolute; opacity: 0; pointer-events: none; }
+  .filters label { position: relative; }
+  .filters input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
   .filters label:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
   .bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: -10px; }
   .list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hairline); }

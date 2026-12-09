@@ -3,7 +3,7 @@
    * The email for one broker, written and editable, with the steps for the chosen way of sending.
    * "Fatto" records the request; "Fatto, il prossimo" also opens the next broker.
    */
-  import { type Broker, fitsMailto, mailFor, mailtoUrl, reportUrl } from '@cancellami/core';
+  import { type Broker, fitsMailto, gmailAppUrl, gmailWebUrl, mailFor, mailtoUrl, reportUrl } from '@cancellami/core';
   import Icon from './Icon.svelte';
   import { app, markSent } from './state.svelte';
   import { toast } from './toaster.svelte';
@@ -33,7 +33,10 @@
   const hme = $derived(app.mode === 'hide-my-email');
   const byMail = $derived(!!broker?.emails.length);
   const mail = $derived({ to: to.split(',').map((s) => s.trim()).filter(Boolean), subject, body });
-  const href = $derived(mailtoUrl(mail));
+  const ios = /iPhone|iPad/.test(navigator.userAgent) || (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1);
+  const gmail = $derived(app.mode === 'gmail');
+  const href = $derived(gmail ? (ios ? gmailAppUrl(mail) : gmailWebUrl(mail)) : mailtoUrl(mail));
+  const openLabel = $derived(gmail ? 'Apri in Gmail' : hme ? 'Apri in Mail' : 'Apri nella mail');
   const long = $derived(!fitsMailto(mail));
 
   async function copy(text: string, what: string) {
@@ -65,7 +68,7 @@
 
     <ol class="steps">
       {#if byMail}
-        <li>Tocca <b>Apri nella mail</b>{long ? ', oppure copia indirizzo e testo se la mail arriva tagliata' : ''}.</li>
+        <li>Tocca <b>{openLabel}</b>{long ? ', oppure copia indirizzo e testo se la mail arriva tagliata' : ''}.</li>
         {#if hme}<li>Nel campo <b>Da</b> scegli <b>Nascondi la mia email</b>. Se hai già scritto a {broker.name}, Mail riusa lo stesso indirizzo.</li>{/if}
         <li>Invia, poi torna qui e tocca <b>Fatto</b>.</li>
         {#if broker.form}<li>Se l'email torna indietro, usa il <a href={broker.form} target="_blank" rel="noopener noreferrer">modulo di {broker.name}</a>.</li>{/if}
@@ -88,11 +91,13 @@
     {/if}
 
     <div class="actions">
-      {#if byMail}<a class="primary btn" {href}>Apri nella mail</a>{/if}
+      {#if byMail}<a class="primary btn" {href} target={gmail && !ios ? '_blank' : undefined} rel="noopener noreferrer"><Icon name={gmail ? 'gmail' : 'mail'} size={20} />{openLabel}</a>{/if}
       {#if broker.form}<a class="btn {byMail ? 'ghost' : 'primary'}" href={broker.form} target="_blank" rel="noopener noreferrer">Apri modulo</a>{/if}
       {#if byMail}<button class="ghost" onclick={() => copy(to, 'Indirizzo')}>Copia indirizzo</button>{/if}
       <button class="ghost" onclick={() => copy(subject + '\n\n' + body, 'Testo')}>Copia testo</button>
     </div>
+
+    {#if byMail && gmail && ios}<a class="report" href={gmailWebUrl(mail)} target="_blank" rel="noopener noreferrer">Non hai l'app Gmail? Aprila sul sito</a>{/if}
 
     <div class="foot">
       {#if onnext && kind === 'request'}<button class="next" onclick={() => done(true)}>Fatto, il prossimo</button>{/if}
@@ -119,7 +124,9 @@
   .hint { font-weight: 330; color: var(--muted); font-size: 14px; }
   textarea { font-size: 14px; min-height: 220px; }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; border-radius: 50px; font-weight: 480; }
+  .btn { display: inline-flex; gap: 8px; align-items: center; justify-content: center; text-decoration: none; border-radius: 50px; font-weight: 480; }
+  .btn.ghost { color: var(--ink); }
+  .btn.primary { color: var(--canvas); }
   .actions > * { flex: 1 1 140px; }
   .foot { display: grid; gap: 8px; justify-items: center; }
   .foot .text { justify-self: center; }

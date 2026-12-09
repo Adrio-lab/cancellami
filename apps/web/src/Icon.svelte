@@ -13,6 +13,11 @@
   {:else if name === 'paypal'}
     <path d="M16 38l5-28h10a7 7 0 0 1 0 14h-8l-3 14z" />
     <path d="M21 42l1.2-5" />
+  {:else if name === 'gmail'}
+    <path d="M38 15.5A16 16 0 1 0 40 24H24" />
+  {:else if name === 'mail'}
+    <rect x="7" y="11" width="34" height="26" rx="4" />
+    <path d="M8 13l16 13 16-13" />
   {:else if name === 'back'}
     <path d="M28 12L16 24l12 12" />
   {:else if name === 'plus'}

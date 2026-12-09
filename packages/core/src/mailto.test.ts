@@ -10,3 +10,17 @@ describe('mailtoUrl', () => {
     expect(mailtoUrl({ to: ['a@x.com'], subject: 's', body: 'b' }, true)).toMatch(/^mailto:\?bcc=a%40x\.com&/);
   });
 });
+
+import { gmailAppUrl, gmailWebUrl } from './mailto';
+describe('gmail links', () => {
+  const m = { to: ['a@x.com'], subject: 'Ciao & co', body: 'riga\n2' };
+  it('fills the web compose window', () => {
+    const u = new URL(gmailWebUrl(m));
+    expect(u.searchParams.get('su')).toBe('Ciao & co');
+    expect(u.searchParams.get('to')).toBe('a@x.com');
+    expect(u.searchParams.get('body')).toBe('riga\n2');
+  });
+  it('opens the iOS app', () => {
+    expect(gmailAppUrl(m)).toBe('googlegmail:///co?to=a%40x.com&subject=Ciao%20%26%20co&body=riga%0A2');
+  });
+});

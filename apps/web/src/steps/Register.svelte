@@ -85,14 +85,14 @@
           {#if st.state === 'closed'}
             <button class="ghost sm" onclick={() => reopen(b.id)}>Riapri</button>
           {:else}
-            <a class="ghost sm" href={gmailSearchUrl(b)} target="_blank" rel="noopener noreferrer">Cerca risposta</a>
+            {#if app.mode === 'gmail'}<a class="ghost sm" href={gmailSearchUrl(b)} target="_blank" rel="noopener noreferrer">Cerca risposta</a>{/if}
             <button class="ghost sm" onclick={() => openAnswer(b)}>Ha risposto</button>
           {/if}
         </div>
       </li>
     {/each}
   </ul>
-  <p class="small">"Cerca risposta" apre Gmail già filtrato sul broker. Con iCloud o altre caselle, cerca il nome del broker.</p>
+  <p class="small">{app.mode === 'gmail' ? '"Cerca risposta" apre Gmail già filtrato sul broker.' : 'Per trovare le risposte, cerca il nome del broker nella tua casella.'} Quando arriva, tocca "Ha risposto".</p>
 {/if}
 
 <div class="block">

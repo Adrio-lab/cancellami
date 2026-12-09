@@ -6,9 +6,9 @@
   const apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
 
   const MODES: { id: SendMode; name: string; hint: string; soon?: boolean }[] = [
-    { id: 'hide-my-email', name: 'Nascondi la mia email', hint: 'Apple crea un indirizzo diverso per ogni broker' },
-    { id: 'mail-app', name: 'La mia app di posta', hint: "Qualunque casella: l'email si apre già scritta" },
-    { id: 'gmail', name: 'Gmail collegato', hint: 'Invii e controlli le risposte da qui', soon: true },
+    { id: 'hide-my-email', name: 'Mail di Apple, indirizzo nascosto', hint: 'Il broker non vede la tua email vera' },
+    { id: 'gmail', name: 'Gmail', hint: "L'email si apre già scritta in Gmail" },
+    { id: 'mail-app', name: "Un'altra app di posta", hint: 'Outlook, Libero, quella che usi' },
   ];
 
   const LANGS: { id: LangChoice; name: string }[] = [
@@ -35,10 +35,18 @@
 
 <div class="ask">
   {#if app.mode === 'hide-my-email'}
-    <p>Ogni broker riceve un'email a parte. In Mail tocca il campo <b>Da</b> e scegli <b>Nascondi la mia email</b>: Apple inventa un indirizzo solo per quel broker e lo riusa per il sollecito. Le risposte arrivano nella tua casella.</p>
-    <p class="small">Serve iCloud+ e l'app Mail (iPhone, iPad, Mac o iCloud.com).</p>
+    <p><b>Come funziona.</b> "Nascondi la mia email" è un servizio di iCloud+: quando scrivi dall'app Mail di Apple, al posto del tuo indirizzo il broker vede un indirizzo inventato (tipo <i>parole_casuali@icloud.com</i>). Le risposte arrivano comunque a te.</p>
+    <ol>
+      <li>Per ogni broker tocchi <b>Apri in Mail</b>: si apre l'email già scritta.</li>
+      <li>Tocchi il campo <b>Da</b> e scegli <b>Nascondi la mia email</b>. Mail crea un indirizzo solo per quel broker e lo riusa per il sollecito.</li>
+      <li>Invii e torni qui.</li>
+    </ol>
+    <p class="small">Serve iCloud+ e un account iCloud in Mail. Se sul telefono l'app di posta predefinita è Gmail, l'email si aprirà lì e l'indirizzo nascosto non c'è: scegli Gmail qui sopra, oppure copia il testo in Mail.</p>
+  {:else if app.mode === 'gmail'}
+    <p>Per ogni broker tocchi <b>Apri in Gmail</b>: si apre l'email già scritta, nell'app se ce l'hai, altrimenti sul sito. Controlli e premi Invia. Nel registro, "Cerca risposta" ti porta alle risposte di quel broker.</p>
+    <p class="small">Il broker vedrà il tuo indirizzo Gmail. Se preferisci, crea una casella Gmail solo per queste richieste.</p>
   {:else}
-    <p>L'email si apre già scritta nella tua app di posta: controlli e premi Invia. Meglio un indirizzo dedicato a queste richieste, così non confermi ai broker la casella principale.</p>
+    <p>L'email si apre già scritta nella tua app di posta predefinita: controlli e premi Invia. Meglio un indirizzo dedicato a queste richieste, così non confermi ai broker la casella principale.</p>
   {/if}
 </div>
 
@@ -73,7 +81,8 @@
   .badge.grey { background: var(--hairline); }
   .ask { background: var(--block-lilac); border-radius: 16px; padding: 14px 16px; font-size: 15px; font-weight: 330; line-height: 1.45; }
   .ask p { margin: 0; }
-  .ask p + p { margin-top: 6px; }
+  .ask p + p, .ask ol + p { margin-top: 8px; }
+  .ask ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; }
   .field { display: grid; gap: 8px; font-size: 15px; font-weight: 480; }
   .small { font-size: 13px; font-weight: 330; line-height: 1.4; color: var(--muted); }
   .ask .small { color: var(--ink); opacity: 0.7; }

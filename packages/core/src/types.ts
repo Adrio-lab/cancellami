@@ -32,6 +32,7 @@ export interface Profile {
 
 export type Lang = 'it' | 'en';
 export type LangChoice = 'auto' | Lang;
+/** hide-my-email: Apple Mail with a Hide My Email address; gmail: the Gmail app or website; mail-app: any other app */
 export type SendMode = 'hide-my-email' | 'mail-app' | 'gmail';
 
 /** One broker's request, as the visitor's register keeps it. Times are ms since epoch. */
