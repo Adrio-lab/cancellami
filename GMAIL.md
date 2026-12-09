@@ -40,7 +40,7 @@ Tempo: circa 15 minuti, dal computer.
 
 Due modi, scegline uno:
 
-- **Il più semplice**: mandami l'ID client in chat. Non è un segreto: lo metto io in `apps/web/.env.production`.
+- **Il più semplice**: mettilo in `apps/web/src/config.ts` (è già lì quello del progetto Cancellami).
 - **Da Cloudflare**: **Workers & Pages → cancellami → Settings → Build → Variables and secrets** → aggiungi
   `VITE_GOOGLE_CLIENT_ID` con l'ID client → poi rifai il deploy (Deployments → Retry, o un push qualsiasi).
 

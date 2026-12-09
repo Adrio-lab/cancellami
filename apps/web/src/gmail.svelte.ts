@@ -4,9 +4,10 @@
  * for the brokers' replies. Without a client ID (see GMAIL.md) the whole feature stays hidden.
  */
 import { type Broker, classifyReply, type Mail, rawMessage, replyQuery } from '@cancellami/core';
+import { GOOGLE_CLIENT_ID } from './config';
 import { app } from './state.svelte';
 
-const CLIENT_ID: string = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '';
+const CLIENT_ID: string = import.meta.env.VITE_GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID;
 const SCOPES = 'https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/gmail.readonly';
 const API = 'https://gmail.googleapis.com/gmail/v1/users/me';
 
