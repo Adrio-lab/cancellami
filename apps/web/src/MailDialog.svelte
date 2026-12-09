@@ -6,6 +6,7 @@
   import { type Broker, fitsMailto, gmailAppUrl, gmailWebUrl, mailFor, mailtoUrl, reportUrl } from '@cancellami/core';
   import Icon from './Icon.svelte';
   import { app, markSent } from './state.svelte';
+  import { connected, gmailAvailable, send } from './gmail.svelte';
   import { toast } from './toaster.svelte';
 
   let { onnext }: { onnext?: (after: string) => void } = $props();
@@ -48,11 +49,29 @@
     }
   }
 
-  function done(next: boolean) {
+  const direct = $derived(gmailAvailable && app.mode === 'gmail' && byMail);
+  let sending = $state(false);
+  let sendError = $state('');
+
+  async function sendNow(next: boolean) {
+    if (!broker) return;
+    sending = true;
+    sendError = '';
+    try {
+      const thread = await send(mail);
+      done(next, thread);
+    } catch (e) {
+      sendError = (e as Error).message;
+    } finally {
+      sending = false;
+    }
+  }
+
+  function done(next: boolean, threadId?: string) {
     if (!broker) return;
     const id = broker.id;
-    markSent(id, kind, alias);
-    toast.show(kind === 'reminder' ? 'Sollecito segnato' : `${broker.name}: segnata come inviata`);
+    markSent(id, kind, alias, threadId);
+    toast.show(threadId ? `Inviata a ${broker.name}` : kind === 'reminder' ? 'Sollecito segnato' : `${broker.name}: segnata come inviata`);
     dialog.close();
     if (next) onnext?.(id);
   }
@@ -67,7 +86,10 @@
     {#if broker.note}<p class="note">{broker.note}</p>{/if}
 
     <ol class="steps">
-      {#if byMail}
+      {#if direct}
+        <li>Controlla il testo qui sotto, poi tocca <b>{kind === 'reminder' ? 'Invia il sollecito' : onnext ? 'Invia e vai al prossimo' : 'Invia'}</b>: parte dal tuo Gmail{connected() ? '' : ' (la prima volta Google ti chiede il permesso)'}.</li>
+        <li>La trovi anche in Gmail, tra le email inviate.</li>
+      {:else if byMail}
         <li>Tocca <b>{openLabel}</b>{long ? ', oppure copia indirizzo e testo se la mail arriva tagliata' : ''}.</li>
         {#if hme}<li>Nel campo <b>Da</b> scegli <b>Nascondi la mia email</b>. Se hai già scritto a {broker.name}, Mail riusa lo stesso indirizzo.</li>{/if}
         <li>Invia, poi torna qui e tocca <b>Fatto</b>.</li>
@@ -91,7 +113,7 @@
     {/if}
 
     <div class="actions">
-      {#if byMail}<a class="primary btn" {href} target={gmail && !ios ? '_blank' : undefined} rel="noopener noreferrer"><Icon name={gmail ? 'gmail' : 'mail'} size={20} />{openLabel}</a>{/if}
+      {#if byMail}<a class="{direct ? 'ghost' : 'primary'} btn" {href} target={gmail && !ios ? '_blank' : undefined} rel="noopener noreferrer"><Icon name={gmail ? 'gmail' : 'mail'} size={20} />{openLabel}</a>{/if}
       {#if broker.form}<a class="btn {byMail ? 'ghost' : 'primary'}" href={broker.form} target="_blank" rel="noopener noreferrer">Apri modulo</a>{/if}
       {#if byMail}<button class="ghost" onclick={() => copy(to, 'Indirizzo')}>Copia indirizzo</button>{/if}
       <button class="ghost" onclick={() => copy(subject + '\n\n' + body, 'Testo')}>Copia testo</button>
@@ -99,9 +121,20 @@
 
     {#if byMail && gmail && ios}<a class="report" href={gmailWebUrl(mail)} target="_blank" rel="noopener noreferrer">Non hai l'app Gmail? Aprila sul sito</a>{/if}
 
+    {#if direct}
+      <div class="foot">
+        <button class="next" disabled={sending} onclick={() => sendNow(!!onnext && kind === 'request')}>{sending ? 'Invio…' : kind === 'reminder' ? 'Invia il sollecito' : onnext ? 'Invia e vai al prossimo' : 'Invia'}</button>
+        {#if sendError}<p class="err" role="alert">{sendError}</p>{/if}
+      </div>
+    {/if}
+
     <div class="foot">
-      {#if onnext && kind === 'request'}<button class="next" onclick={() => done(true)}>Fatto, il prossimo</button>{/if}
-      <button class={onnext && kind === 'request' ? 'text' : 'next'} onclick={() => done(false)}>{kind === 'reminder' ? 'Fatto, sollecito inviato' : 'Fatto'}</button>
+      {#if !direct}
+        {#if onnext && kind === 'request'}<button class="next" onclick={() => done(true)}>Fatto, il prossimo</button>{/if}
+        <button class={onnext && kind === 'request' ? 'text' : 'next'} onclick={() => done(false)}>{kind === 'reminder' ? 'Fatto, sollecito inviato' : 'Fatto'}</button>
+      {:else}
+        <button class="text" onclick={() => done(false)}>L'ho mandata a mano, segnala come inviata</button>
+      {/if}
       <a class="report" href={reportUrl(broker)} target="_blank" rel="noopener noreferrer">Indirizzo o modulo sbagliato?</a>
     </div>
   {/if}
@@ -131,6 +164,7 @@
   .foot { display: grid; gap: 8px; justify-items: center; }
   .foot .text { justify-self: center; }
   .report { font-size: 13px; color: var(--muted); }
+  .err { margin: 0; color: #b42318; font-size: 14px; font-weight: 480; text-align: center; }
   @keyframes zoom { from { transform: scale(0.9); opacity: 0; } }
   @media (max-width: 480px) {
     dialog { width: 100vw; max-width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }

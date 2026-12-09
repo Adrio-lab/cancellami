@@ -10,6 +10,7 @@
   <ul>
     <li>I tuoi dati e il registro delle richieste restano in questo browser. Non c'è un server che li riceve.</li>
     <li>Escono solo dentro le email che decidi tu di mandare, verso i broker che scegli.</li>
+    <li>Se colleghi Gmail, il permesso di Google resta in questa pagina (non sul nostro sito né su un server) e scade dopo un'ora. Serve solo a inviare le richieste e a cercare le risposte dei broker; non leggiamo né salviamo le altre email.</li>
     <li>Nessun account, nessun tracker, nessuna pubblicità. I caratteri sono sul nostro sito.</li>
     <li>"Cancella tutto", nel registro, toglie ogni cosa da questo browser.</li>
     <li>Non è consulenza legale: l'app scrive per te richieste previste dal GDPR.</li>

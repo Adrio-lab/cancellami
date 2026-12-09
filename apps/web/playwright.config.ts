@@ -22,5 +22,7 @@ export default defineConfig({
     url: 'http://localhost:4174',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    // a made-up Google client ID, so the Gmail parts show up; Google itself is faked in e2e/gmail.spec.ts
+    env: { VITE_GOOGLE_CLIENT_ID: 'test-client.apps.googleusercontent.com' },
   },
 });

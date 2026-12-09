@@ -6,7 +6,8 @@ Funny Sticker Generator: stesso design system, stesso modo di usarla.
 
 Il piano completo è in [PIANO.md](PIANO.md). Stato: **versione 1 completa** (fasi 1-5): ingresso, i tuoi dati, come invii, richieste a 73 broker, registro con
 solleciti, esiti, reclamo al Garante, promemoria a 6 mesi, backup e "Cancella tutto". Rifinitura (fase 6) e pubblicazione (fase 7) fatte: test nel browser
-su telefono e computer, accessibilità, icone. Prossima: Gmail collegato (fase 8). Come pubblicarla: [PUBBLICAZIONE.md](PUBBLICAZIONE.md).
+su telefono e computer, accessibilità, icone. Fase 8: Gmail collegato (invio dall'app e controllo delle risposte), da attivare con un ID client
+Google: [GMAIL.md](GMAIL.md). Come pubblicarla: [PUBBLICAZIONE.md](PUBBLICAZIONE.md).
 
 Il prototipo funzionante in un solo file è in [prototipo/index.html](prototipo/index.html): aprilo nel browser.
 

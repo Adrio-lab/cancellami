@@ -304,7 +304,8 @@ wrangler.jsonc   solo assets: apps/web/dist servito da Cloudflare.
 
 ## 13. Fasi di lavoro
 
-Stato (9 dicembre 2026): fasi 1-7 fatte, online su `cancellami.lopizzoadriano.workers.dev`. Prossima: fase 8.
+Stato (9 dicembre 2026): fasi 1-8 fatte, online su `cancellami.lopizzoadriano.workers.dev`. Gmail collegato si
+attiva con l'ID client Google (GMAIL.md).
 
 1. **Repository**: `Adrio-lab/cancellami` pubblico, MIT, scheletro copiato da FSG, CI, deploy statico su
    Cloudflare Workers.

@@ -27,7 +27,7 @@ test('from the landing screen to the first email', async ({ page }) => {
   await go.click();
 
   await expect(page.getByRole('heading', { name: 'Da quale indirizzo scrivi?' })).toBeFocused();
-  await page.getByText('Gmail', { exact: true }).click();
+  await page.getByText("Un'altra app di posta").click();
   await page.getByRole('button', { name: 'Continua' }).click();
 
   await expect(page.getByRole('heading', { name: 'A chi scriviamo?' })).toBeVisible();
@@ -35,7 +35,7 @@ test('from the landing screen to the first email', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'Richiesta a Acxiom' });
   await expect(dialog.getByLabel('A', { exact: true })).toHaveValue('dataprotection@acxiom.com');
   await expect(dialog.getByLabel('Testo')).toHaveValue(/Article 3\(2\)/);
-  await expect(dialog.getByRole('link', { name: 'Apri in Gmail' })).toBeVisible();
+  await expect(dialog.getByRole('link', { name: 'Apri nella mail' })).toBeVisible();
 
   await dialog.getByRole('button', { name: 'Fatto, il prossimo' }).click();
   await expect(page.getByRole('dialog', { name: 'Richiesta a LiveRamp' })).toBeVisible();

@@ -43,7 +43,7 @@ export function wipe() {
 }
 
 /** Records that the email (or the form) went out. A reminder keeps the first sending date. */
-export function markSent(id: string, kind: 'request' | 'reminder', alias?: string) {
+export function markSent(id: string, kind: 'request' | 'reminder', alias?: string, threadId?: string) {
   const r = (app.requests[id] ??= {});
   const now = Date.now();
   if (kind === 'reminder') r.remindedAt = now;
@@ -54,6 +54,7 @@ export function markSent(id: string, kind: 'request' | 'reminder', alias?: strin
     delete r.outcome;
   }
   if (alias?.trim()) r.alias = alias.trim();
+  if (threadId) r.gmailThreadId = threadId;
 }
 
 /** "Ha risposto": every outcome but a request for a document closes the request. */

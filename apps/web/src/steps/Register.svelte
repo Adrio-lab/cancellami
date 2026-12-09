@@ -6,6 +6,7 @@
   import Stamp from '../Stamp.svelte';
   import { app, downloadBackup, go, reopen, restoreFile, setOutcome, wipe } from '../state.svelte';
   import { toast } from '../toaster.svelte';
+  import { checkReplies, gmail, gmailAvailable } from '../gmail.svelte';
 
   const ORDER: State[] = ['late', 'complaint', 'reminded', 'waiting', 'closed'];
   const now = Date.now();
@@ -46,6 +47,20 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  const canCheck = $derived(gmailAvailable && app.mode === 'gmail');
+  let progress = $state('');
+  async function check() {
+    try {
+      const n = await checkReplies(BROKERS, (d, t) => (progress = `${d + 1} di ${t}`));
+      toast.show(n ? (n === 1 ? '1 risposta nuova' : `${n} risposte nuove`) : 'Nessuna risposta nuova', n ? 'check' : 'close');
+    } catch (e) {
+      toast.show((e as Error).message, 'close');
+    } finally {
+      progress = '';
+    }
+  }
+  const day = (t: number) => new Date(t).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+
   async function loadFile(e: Event) {
     const f = (e.currentTarget as HTMLInputElement).files?.[0];
     if (!f) return;
@@ -60,6 +75,10 @@
   <div class="warn"><b>{count('late') + count('complaint')}</b><span>da seguire</span></div>
   <div class="ok"><b>{count('closed')}</b><span>chiuse</span></div>
 </div>
+
+{#if canCheck && rows.some((x) => x.st.state !== 'closed')}
+  <button class="primary checker" disabled={gmail.busy} onclick={check}>{gmail.busy ? `Controllo Gmail… ${progress}` : 'Controlla le risposte in Gmail'}</button>
+{/if}
 
 {#if left}
   <button class="ask" onclick={() => go(2)}><span class="q">Ne restano {left} da mandare</span></button>
@@ -77,6 +96,17 @@
           <Stamp status={st} />
         </div>
         {#if r?.outcome}<span class="meta">{OUTCOME[r.outcome]}</span>{/if}
+        {#if r?.reply && st.state !== 'closed'}
+          <div class="reply">
+            <span class="label">Risposta del {day(r.reply.at)}</span>
+            <q>{r.reply.snippet}</q>
+            {#if r.reply.suggestion}
+              <button class="ghost sm" onclick={() => { setOutcome(b.id, r.reply!.suggestion!); toast.show(`${b.name}: ${OUTCOME[r.reply!.suggestion!].toLowerCase()}`); }}>Sembra «{OUTCOME[r.reply.suggestion]}»: conferma</button>
+            {:else}
+              <span class="meta">Leggila in Gmail e scegli l'esito con "Ha risposto".</span>
+            {/if}
+          </div>
+        {/if}
         {#if r?.outcome === 'asks-id'}<span class="meta">Manda il documento coprendo numero e foto, e tocca di nuovo "Ha risposto" quando confermano.</span>{/if}
         <div class="acts">
           {#if st.state === 'late'}<button class="primary sm" onclick={() => mail.open(b, 'reminder')}>Sollecito</button>{/if}
@@ -171,4 +201,9 @@
   dialog ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; font-weight: 330; line-height: 1.45; }
   dialog textarea { font-size: 13px; }
   .choices { display: grid; gap: 8px; }
+  .checker { width: 100%; }
+  .reply { display: grid; gap: 6px; justify-items: start; background: var(--block-cream); border-radius: 12px; padding: 10px 12px; }
+  .reply .label { font-size: 13px; font-weight: 540; }
+  .reply q { font-size: 14px; font-weight: 330; line-height: 1.4; quotes: '«' '»'; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .reply .ghost { background: var(--canvas); }
 </style>

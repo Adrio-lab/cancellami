@@ -2,6 +2,7 @@
   /** Step 2: where the emails leave from, and in which language. */
   import type { LangChoice, SendMode } from '@cancellami/core';
   import { app, go } from '../state.svelte';
+  import { connect, connected, disconnect, gmail, gmailAvailable } from '../gmail.svelte';
 
   const apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
 
@@ -45,6 +46,18 @@
   {:else if app.mode === 'gmail'}
     <p>Per ogni broker tocchi <b>Apri in Gmail</b>: si apre l'email già scritta, nell'app se ce l'hai, altrimenti sul sito. Controlli e premi Invia. Nel registro, "Cerca risposta" ti porta alle risposte di quel broker.</p>
     <p class="small">Il broker vedrà il tuo indirizzo Gmail. Se preferisci, crea una casella Gmail solo per queste richieste.</p>
+    {#if gmailAvailable}
+      <div class="link">
+        {#if connected()}
+          <p><b>Gmail collegato</b>: {gmail.email}. Le email partono da qui con un tocco e nel registro puoi controllare le risposte.</p>
+          <button class="text" onclick={disconnect}>Scollega</button>
+        {:else}
+          <p><b>Facoltativo:</b> collega Gmail e le email partono da qui con un tocco; poi l'app guarda da sola se i broker hanno risposto. Il permesso resta in questa pagina e scade dopo un'ora.</p>
+          <button class="ghost" onclick={connect}>Collega Gmail</button>
+          {#if gmail.error}<p class="err" role="alert">{gmail.error}</p>{/if}
+        {/if}
+      </div>
+    {/if}
   {:else}
     <p>L'email si apre già scritta nella tua app di posta predefinita: controlli e premi Invia. Meglio un indirizzo dedicato a queste richieste, così non confermi ai broker la casella principale.</p>
   {/if}
@@ -86,6 +99,9 @@
   .field { display: grid; gap: 8px; font-size: 15px; font-weight: 480; }
   .small { font-size: 13px; font-weight: 330; line-height: 1.4; color: var(--muted); }
   .ask .small { color: var(--ink); opacity: 0.7; }
+  .link { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(0, 0, 0, 0.12); display: grid; gap: 8px; justify-items: start; }
+  .link .ghost { background: var(--canvas); min-height: 44px; padding: 10px 18px; }
+  .err { color: #b42318; font-weight: 480; }
   @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
   @media (prefers-reduced-motion: reduce) { .mode { animation: none; } }
 </style>

@@ -41,6 +41,12 @@ export interface RequestRecord {
   remindedAt?: number;
   /** the Hide My Email address Mail picked for this broker, if the visitor noted it */
   alias?: string;
-  outcome?: 'deleted' | 'asks-id' | 'refused' | 'not-found';
+  outcome?: Outcome;
   closedAt?: number;
+  /** sent through the connected Gmail: the conversation to look for replies in */
+  gmailThreadId?: string;
+  /** the latest reply Gmail found, with the outcome its words suggest (the visitor confirms it) */
+  reply?: { at: number; from: string; snippet: string; suggestion?: Outcome };
 }
+
+export type Outcome = 'deleted' | 'asks-id' | 'refused' | 'not-found';
